@@ -1,6 +1,6 @@
 /**
- * Registro de herramientas. Toda invocación pasa por el Policy Gate (salvo `skipPolicy`,
- * que solo usan las aprobaciones humanas) y deja traza en el caso.
+ * Tool registry. Every invocation goes through the Policy Gate (except `skipPolicy`,
+ * used only by human approvals) and leaves a trace on the case.
  */
 import type Anthropic from '@anthropic-ai/sdk';
 import type {
@@ -21,12 +21,12 @@ const NAME_PATTERN = /^[a-z0-9_]+$/;
 const EXCERPT_CHARS = 500;
 
 const DECISION_TITLE: Record<PolicyDecision, string> = {
-  auto: 'Permitido',
-  notify: 'Permitido con aviso',
-  approve: 'Enviado a aprobación',
-  shadow: 'Modo sombra',
-  deny: 'Bloqueado por política',
-  escalate: 'Escalado por política',
+  auto: 'Allowed',
+  notify: 'Allowed with notice',
+  approve: 'Sent for approval',
+  shadow: 'Shadow mode',
+  deny: 'Blocked by policy',
+  escalate: 'Escalated by policy',
 };
 
 export function createToolRegistry(platform: PlatformApi): ToolRegistry {
@@ -42,7 +42,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
         const text = tool.describe(input, platform);
         if (text) return text;
       } catch (err) {
-        console.warn(`[herramientas] describe() de ${tool.name} ha fallado: ${errorMessage(err)}`);
+        console.warn(`[tools] describe() of ${tool.name} failed: ${errorMessage(err)}`);
       }
     }
     return tool.name;
@@ -54,7 +54,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
       try {
         scope = tool.scope(input, { platform, caseId });
       } catch (err) {
-        console.warn(`[herramientas] scope() de ${tool.name} ha fallado; se usa el del caso. ${errorMessage(err)}`);
+        console.warn(`[tools] scope() of ${tool.name} failed; using the case scope. ${errorMessage(err)}`);
       }
     }
     const out: Scope = { ...(scope ?? platform.cases.get(caseId)?.scope ?? {}) };
@@ -65,7 +65,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
     return out;
   }
 
-  /** Ejecuta el handler sin lanzar nunca. `threw` indica que no llegó a completarse. */
+  /** Runs the handler and never throws. `threw` means it did not complete. */
   async function execute(
     tool: ToolDefinition,
     input: unknown,
@@ -74,13 +74,13 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
   ): Promise<{ result: ToolResult; threw: boolean }> {
     try {
       const raw = await tool.handler(input, ctx);
-      if (!raw || typeof raw !== 'object') throw new Error('la herramienta no ha devuelto resultado');
+      if (!raw || typeof raw !== 'object') throw new Error('the tool did not return a result');
       return { result: { ...raw, ok: Boolean(raw.ok), content: String(raw.content ?? '') }, threw: false };
     } catch (err) {
       const message = errorMessage(err);
       trace(ctx.caseId, {
         kind: 'error',
-        title: `Error al ejecutar: ${label}`,
+        title: `Error while executing: ${label}`,
         detail: message,
         actor: ctx.actor,
         agentId: ctx.agentId,
@@ -100,7 +100,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
     decision: PolicyDecision,
     afterApproval = false,
   ): Omit<TimelineEntry, 'id' | 'at'> {
-    const prefix = !result.ok ? 'Falló' : afterApproval ? 'Ejecutado tras aprobación' : 'Ejecutado';
+    const prefix = !result.ok ? 'Failed' : afterApproval ? 'Executed after approval' : 'Executed';
     return {
       kind: 'tool',
       title: `${prefix}: ${label}`,
@@ -117,7 +117,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
   const registry: ToolRegistry = {
     register(tool) {
       if (!NAME_PATTERN.test(tool.name)) {
-        throw new Error(`Nombre de herramienta no válido: "${tool.name}" (solo a-z, 0-9 y _)`);
+        throw new Error(`Invalid tool name: "${tool.name}" (only a-z, 0-9 and _)`);
       }
       tools.set(tool.name, tool);
     },
@@ -131,7 +131,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
       for (const name of names) {
         const tool = tools.get(name);
         if (!tool) {
-          console.warn(`[herramientas] ${name} no está registrada; no se ofrece al modelo.`);
+          console.warn(`[tools] ${name} is not registered; it is not offered to the model.`);
           continue;
         }
         out.push({ name: tool.name, description: tool.description, input_schema: tool.inputSchema });
@@ -145,7 +145,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
       const tool = tools.get(name);
 
       if (!tool) {
-        const content = `Herramienta desconocida: ${name}`;
+        const content = `Unknown tool: ${name}`;
         trace(caseId, { kind: 'error', title: content, actor, agentId, tool: name });
         return { executed: false, decision: 'deny', result: { ok: false, content } };
       }
@@ -154,7 +154,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
       const label = describe(tool, input);
       const ctx: ToolContext = { platform, caseId, actor, agentId, scope };
 
-      // Acción ya aprobada por una persona: se ejecuta sin volver a evaluar.
+      // Action already approved by a person: executed without evaluating again.
       if (invocation.skipPolicy) {
         const { result, threw } = await execute(tool, input, ctx, label);
         if (!threw) trace(caseId, toolEntry(tool, input, result, label, 'human', undefined, 'auto', true));
@@ -195,7 +195,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
           if (decision === 'notify' && !threw) {
             platform.notifications.push({
               level: 'info',
-              title: `Ejecutado y notificado: ${label}`,
+              title: `Executed and notified: ${label}`,
               detail: `${scopeText} · ${truncate(result.content, 200)}`,
               caseId,
               project: tool.project,
@@ -227,7 +227,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
             decision,
             evaluation,
             approvalId: approval.id,
-            result: { ok: true, content: `Acción enviada a aprobación humana (${approval.id}). Aún no se ha ejecutado.` },
+            result: { ok: true, content: `Action sent for human approval (${approval.id}). It has not been executed yet.` },
           };
         }
 
@@ -237,7 +237,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
             executed: false,
             decision,
             evaluation,
-            result: { ok: true, content: `[modo sombra] Acción registrada pero NO ejecutada: ${label}` },
+            result: { ok: true, content: `[shadow mode] Action recorded but NOT executed: ${label}` },
           };
 
         case 'deny':
@@ -246,7 +246,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
             executed: false,
             decision,
             evaluation,
-            result: { ok: false, content: `Bloqueado por política: ${evaluation.reason}` },
+            result: { ok: false, content: `Blocked by policy: ${evaluation.reason}` },
           };
 
         case 'escalate':
@@ -256,7 +256,7 @@ export function createToolRegistry(platform: PlatformApi): ToolRegistry {
             executed: false,
             decision,
             evaluation,
-            result: { ok: false, content: `Escalado a una persona: ${evaluation.reason}` },
+            result: { ok: false, content: `Escalated to a person: ${evaluation.reason}` },
           };
       }
     },

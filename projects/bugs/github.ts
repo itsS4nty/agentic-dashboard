@@ -1,23 +1,23 @@
 /**
- * Conexión opcional con GitHub: el repositorio de la plataforma (monorepo), donde el producto que
- * mantiene el agente de código vive en la carpeta `terminal-pagos/`.
+ * Optional GitHub connection: the platform repository (monorepo), where the product maintained
+ * by the code agent lives in the `payment-terminal/` folder.
  *
- * Se activa con GITHUB_TOKEN (y DEMO_GITHUB distinto de `off`). El repositorio es GITHUB_REPO o, si no
- * está, el `origin` en GitHub del propio repositorio de la plataforma. Sin eso, o si algo falla al
- * conectar, el proyecto trabaja en local exactamente igual que siempre.
+ * Enabled with GITHUB_TOKEN (and DEMO_GITHUB other than `off`). The repository is GITHUB_REPO or,
+ * failing that, the GitHub `origin` of the platform repository itself. Without it, or if anything fails
+ * while connecting, the project works locally exactly as usual.
  *
- * El repositorio local `<dataDir>/repos/terminal-pagos` es SOLO local (sin remoto). Para abrir un PR
- * se usa únicamente la API de GitHub: se crea un commit con los ficheros cambiados de la rama de
- * arreglo, colocados bajo `terminal-pagos/`, encima de la punta de la rama base; se crea (o se
- * actualiza) la rama `fix/…` y se abre el PR. Nada más escribe en GitHub:
- * - nunca se toca la rama base ni ninguna rama que no empiece por `fix/`, ni una `fix/…` que no haya
- *   creado la demo;
- * - nunca se fusiona: el PR lo revisa y lo fusiona una persona a mano en GitHub. El sondeo lo detecta
- *   y hace el cierre en local (versión nueva, `code.fix_merged`);
- * - «Reiniciar demo» no toca GitHub.
+ * The local repository `<dataDir>/repos/payment-terminal` is local ONLY (no remote). Opening a PR
+ * uses the GitHub API alone: a commit is created with the changed files of the fix branch, placed
+ * under `payment-terminal/`, on top of the tip of the base branch; the `fix/…` branch is created (or
+ * updated) and the PR is opened. Nothing else writes to GitHub:
+ * - the base branch is never touched, nor any branch not starting with `fix/`, nor a `fix/…` one that
+ *   the demo did not create;
+ * - nothing is ever merged: a person reviews the PR and merges it by hand on GitHub. Polling detects
+ *   it and does the close-out locally (new version, `code.fix_merged`);
+ * - "Reset demo" does not touch GitHub.
  *
- * Seguridad: el token solo se lee de `process.env` y solo lo usa Octokit. Nunca va en argumentos,
- * URLs, trazas, notificaciones, snapshots ni resultados que ve el modelo.
+ * Security: the token is only read from `process.env` and only Octokit uses it. It never goes into
+ * arguments, URLs, traces, notifications, snapshots or results the model sees.
  */
 import { execFile } from 'node:child_process';
 import { Octokit } from '@octokit/rest';
@@ -25,19 +25,19 @@ import type { PlatformApi } from '../../platform/contracts.ts';
 import { childEnv, redact, registerSecret } from './redact.ts';
 import { COMPONENT, PROJECT_ID, type CiStatus, type GitHubPullRequest } from './state.ts';
 
-/** Marca en el cuerpo de los PRs que abre la demo (evita depender de etiquetas). */
-export const PR_MARKER = '<!-- agentes-demo -->';
+/** Marker in the body of the PRs the demo opens (avoids depending on labels). */
+export const PR_MARKER = '<!-- agents-demo -->';
 
 /**
- * Marca en el mensaje de los commits que crea la demo en GitHub. Una rama `fix/…` que ya existe solo
- * se reescribe si su último commit la lleva: nunca se pisa el trabajo de una persona.
+ * Marker in the message of the commits the demo creates on GitHub. An existing `fix/…` branch is only
+ * rewritten if its last commit carries it: a person's work is never overwritten.
  */
-export const COMMIT_TRAILER = 'Agentes-Demo: terminal-pagos';
+export const COMMIT_TRAILER = 'Agents-Demo: payment-terminal';
 
-/** Carpeta del producto dentro del repositorio de la plataforma. */
+/** Product folder inside the platform repository. */
 export const REMOTE_DIR = COMPONENT;
 
-/** Única forma de rama que la demo crea o actualiza en GitHub. */
+/** The only kind of branch the demo creates or updates on GitHub. */
 export const FIX_BRANCH_PREFIX = 'fix/';
 
 const API_TIMEOUT_MS = 15_000;
@@ -48,7 +48,7 @@ export type GitHubMode = 'local' | 'github';
 export interface GitHubSettings {
   owner: string;
   name: string;
-  /** `owner/nombre` */
+  /** `owner/name` */
   repo: string;
   baseBranch: string;
   apiUrl: string;
@@ -63,12 +63,12 @@ export interface RemotePull {
   headSha: string;
 }
 
-/** Operación que la demo se niega a hacer en GitHub (por ejemplo, escribir fuera de `fix/…`). */
+/** Operation the demo refuses to do on GitHub (for example, writing outside `fix/…`). */
 export class GuardError extends Error {}
 
-/** Fichero de la rama de arreglo para el commit en GitHub. `content: null` = borrado. */
+/** File of the fix branch for the GitHub commit. `content: null` = deleted. */
 export interface BranchFile {
-  /** Ruta relativa a la raíz de terminal-pagos. */
+  /** Path relative to the payment-terminal root. */
   path: string;
   content: string | null;
   mode?: '100644' | '100755';
@@ -78,42 +78,42 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 const silentLog = { debug() {}, info() {}, warn() {}, error() {} };
 
-/** Estado HTTP de un error de Octokit, si lo tiene. */
+/** HTTP status of an Octokit error, if it has one. */
 function statusOf(error: unknown): number | undefined {
   const status = (error as { status?: unknown })?.status;
   return typeof status === 'number' ? status : undefined;
 }
 
-/** Mensaje de la API sin secretos y sin la URL de la documentación. */
+/** API message without secrets and without the documentation URL. */
 function apiMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   return redact(text.replace(/\s*-\s*https:\/\/docs\.github\.com\S*/g, '').trim());
 }
 
-/** Explicación en español de un error de GitHub o de git, sin secretos. */
+/** Plain-English explanation of a GitHub or git error, without secrets. */
 export function describeGitHubError(error: unknown): string {
   if (error instanceof GuardError) return redact(error.message);
   const status = statusOf(error);
   const detail = apiMessage(error);
   switch (status) {
     case 401:
-      return 'GitHub rechaza el token (no es válido o ha caducado).';
+      return 'GitHub rejects the token (it is invalid or has expired).';
     case 403:
-      return `GitHub deniega la operación: el token no tiene permisos suficientes o se ha superado el límite de uso (${detail}).`;
+      return `GitHub denies the operation: the token lacks permissions or the rate limit has been exceeded (${detail}).`;
     case 404:
-      return 'GitHub no encuentra el recurso: el repositorio no existe o el token no tiene acceso a él.';
+      return 'GitHub cannot find the resource: the repository does not exist or the token has no access to it.';
     case 405:
-      return `GitHub no permite la operación (${detail}).`;
+      return `GitHub does not allow the operation (${detail}).`;
     case 409:
-      return `Conflicto en GitHub (${detail}).`;
+      return `Conflict on GitHub (${detail}).`;
     case 422:
-      return `GitHub no acepta la petición (${detail}).`;
+      return `GitHub does not accept the request (${detail}).`;
     default:
       if (status && status >= 500 && !/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|aborted/i.test(detail)) {
-        return `Error de GitHub (${status}): ${detail}`;
+        return `GitHub error (${status}): ${detail}`;
       }
       if (/fetch failed|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|aborted|timeout/i.test(detail)) {
-        return `Sin conexión con GitHub (${detail}).`;
+        return `No connection to GitHub (${detail}).`;
       }
       return detail;
   }
@@ -124,9 +124,9 @@ function requestOptions() {
 }
 
 /**
- * `owner/nombre` del `origin` del repositorio de la plataforma si apunta a github.com. Sin GITHUB_REPO
- * se usa este: todo vive en el mismo repositorio (el producto, en `terminal-pagos/`). Solo lee la
- * configuración local de git (sin red) y nunca muestra la URL, que podría llevar credenciales.
+ * `owner/name` of the platform repository's `origin` if it points to github.com. Used when there is no
+ * GITHUB_REPO: everything lives in the same repository (the product, in `payment-terminal/`). Only reads
+ * local git configuration (no network) and never shows the URL, which might carry credentials.
  */
 function platformOriginRepo(rootDir: string): Promise<string | undefined> {
   return new Promise((resolve) => {
@@ -144,9 +144,9 @@ function platformOriginRepo(rootDir: string): Promise<string | undefined> {
 
 export class GitHubLink {
   mode: GitHubMode = 'local';
-  /** Aviso visible en la consola cuando se ha configurado GitHub pero no se puede usar. */
+  /** Warning shown in the console when GitHub is configured but cannot be used. */
   warning?: string;
-  /** Hay configuración de GitHub (aunque no se haya podido usar). */
+  /** There is GitHub configuration (even if it could not be used). */
   configured = false;
   settings?: GitHubSettings;
   timer?: NodeJS.Timeout;
@@ -161,12 +161,12 @@ export class GitHubLink {
     return this.mode === 'github' && this.settings ? { repo: this.settings.repo, url: this.settings.htmlUrl } : undefined;
   }
 
-  // ── Configuración y validación ─────────────────────────────
+  // ── Configuration and validation ───────────────────────────
 
   /**
-   * Lee la configuración del entorno y valida el token contra el repositorio. Devuelve los ajustes
-   * si se puede seguir en modo GitHub; si no, deja `warning` (cuando había configuración) y null.
-   * No toca el repositorio: el modo pasa a `github` con `activate()`.
+   * Reads the configuration from the environment and validates the token against the repository. Returns
+   * the settings if GitHub mode can go ahead; otherwise sets `warning` (if there was configuration) and null.
+   * Does not touch the repository: the mode switches to `github` with `activate()`.
    */
   async connect(): Promise<GitHubSettings | null> {
     this.mode = 'local';
@@ -179,7 +179,7 @@ export class GitHubLink {
     const token = process.env.GITHUB_TOKEN?.trim();
     const switchedOff = process.env.DEMO_GITHUB?.trim().toLowerCase() === 'off';
     if (!token || switchedOff) return null;
-    // Sin GITHUB_REPO, el repositorio de la plataforma (su `origin` en GitHub).
+    // Without GITHUB_REPO, the platform repository (its GitHub `origin`).
     const repoName = process.env.GITHUB_REPO?.trim() || (await platformOriginRepo(this.platform.rootDir));
     if (!repoName) return null;
 
@@ -188,7 +188,7 @@ export class GitHubLink {
 
     const match = /^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})$/.exec(repoName.replace(/\.git$/, ''));
     if (!match) {
-      this.warning = 'GITHUB_REPO debe tener la forma owner/nombre. El proyecto Código trabaja en local.';
+      this.warning = 'GITHUB_REPO must have the form owner/name. The Code project is working locally.';
       return null;
     }
     const [, owner, name] = match;
@@ -196,7 +196,7 @@ export class GitHubLink {
 
     const baseBranch = process.env.GITHUB_BASE_BRANCH?.trim() || 'main';
     if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/.test(baseBranch) || baseBranch.includes('..')) {
-      this.warning = 'GITHUB_BASE_BRANCH no es un nombre de rama válido. El proyecto Código trabaja en local.';
+      this.warning = 'GITHUB_BASE_BRANCH is not a valid branch name. The Code project is working locally.';
       return null;
     }
 
@@ -205,33 +205,33 @@ export class GitHubLink {
     try {
       parsedApi = new URL(apiUrl);
     } catch {
-      this.warning = 'GITHUB_API_URL no es una URL válida. El proyecto Código trabaja en local.';
+      this.warning = 'GITHUB_API_URL is not a valid URL. The Code project is working locally.';
       return null;
     }
     if (parsedApi.username || parsedApi.password) {
-      this.warning = 'GITHUB_API_URL no puede llevar credenciales: el token va solo en GITHUB_TOKEN. El proyecto Código trabaja en local.';
+      this.warning = 'GITHUB_API_URL cannot carry credentials: the token goes only in GITHUB_TOKEN. The Code project is working locally.';
       return null;
     }
-    // El token viaja en una cabecera: nunca en claro por la red (http solo hacia esta máquina, para pruebas).
+    // The token travels in a header: never in clear text over the network (http only to this machine, for testing).
     if (parsedApi.protocol !== 'https:' && !(parsedApi.protocol === 'http:' && LOOPBACK_HOSTS.has(parsedApi.hostname))) {
-      this.warning = 'GITHUB_API_URL debe ser https:// (http:// solo hacia 127.0.0.1 o localhost, para pruebas). El proyecto Código trabaja en local.';
+      this.warning = 'GITHUB_API_URL must be https:// (http:// only to 127.0.0.1 or localhost, for testing). The Code project is working locally.';
       return null;
     }
-    const octokit = new Octokit({ auth: token, baseUrl: apiUrl, userAgent: 'agentes-demo', log: silentLog });
+    const octokit = new Octokit({ auth: token, baseUrl: apiUrl, userAgent: 'agents-demo', log: silentLog });
     let htmlUrl = `https://github.com/${owner}/${name}`;
     try {
       const { data } = await octokit.repos.get({ owner, repo: name, ...requestOptions() });
       if (data.permissions?.push !== true) {
-        this.warning = `El token no tiene permiso de escritura en ${repo}. El proyecto Código trabaja en local.`;
+        this.warning = `The token does not have write permission on ${repo}. The Code project is working locally.`;
         return null;
       }
       if (data.archived) {
-        this.warning = `El repositorio ${repo} está archivado y no admite cambios. El proyecto Código trabaja en local.`;
+        this.warning = `The repository ${repo} is archived and accepts no changes. The Code project is working locally.`;
         return null;
       }
       if (typeof data.html_url === 'string') htmlUrl = data.html_url;
     } catch (error) {
-      this.warning = `No se puede usar GitHub (${repo}): ${describeGitHubError(error)} El proyecto Código trabaja en local.`;
+      this.warning = `Cannot use GitHub (${repo}): ${describeGitHubError(error)} The Code project is working locally.`;
       return null;
     }
 
@@ -248,36 +248,36 @@ export class GitHubLink {
     }
   }
 
-  /** Vuelve a modo local con un aviso visible (consola, notificación y snapshot). */
+  /** Goes back to local mode with a visible warning (console, notification and snapshot). */
   fallback(reason: string): void {
     this.mode = 'local';
     this.warning = redact(reason);
   }
 
-  /** Publica el aviso actual como notificación y en la terminal del servidor. */
+  /** Publishes the current warning as a notification and in the server terminal. */
   announceWarning(): void {
     if (!this.warning) return;
     console.warn(`[bugs] ${this.warning}`);
     this.platform.notifications.push({
       level: 'warning',
-      title: 'GitHub: el proyecto Código trabaja en local',
+      title: 'GitHub: the Code project is working locally',
       detail: this.warning,
       project: PROJECT_ID,
     });
   }
 
   private api(): { octokit: Octokit; settings: GitHubSettings } {
-    if (!this.#octokit || !this.settings) throw new Error('GitHub no está conectado.');
+    if (!this.#octokit || !this.settings) throw new Error('GitHub is not connected.');
     return { octokit: this.#octokit, settings: this.settings };
   }
 
-  // ── Rama de arreglo por la API ─────────────────────────────
+  // ── Fix branch through the API ─────────────────────────────
 
   /**
-   * Publica la rama de arreglo en GitHub solo con la API: un commit cuyo padre es la punta actual de
-   * la rama base, con los ficheros indicados bajo `terminal-pagos/`, y la referencia
-   * `refs/heads/<branch>` apuntando a él (se crea, o se reescribe si ya existía). Solo acepta ramas
-   * `fix/…` distintas de la base: nunca toca la rama base ni otras ramas. Devuelve el sha del commit.
+   * Publishes the fix branch on GitHub through the API only: a commit whose parent is the current tip of
+   * the base branch, with the given files under `payment-terminal/`, and the ref
+   * `refs/heads/<branch>` pointing to it (created, or rewritten if it already existed). Only accepts
+   * `fix/…` branches other than the base: never touches the base or other branches. Returns the commit sha.
    */
   async publishFixBranch(input: { branch: string; files: BranchFile[]; message: string }): Promise<string> {
     const { octokit, settings } = this.api();
@@ -290,20 +290,20 @@ export class GitHubLink {
       branch.includes('..') ||
       !/^[A-Za-z0-9._/-]+$/.test(branch)
     ) {
-      throw new GuardError(`La demo solo escribe en GitHub ramas ${FIX_BRANCH_PREFIX}…; "${branch}" no se sube.`);
+      throw new GuardError(`The demo only writes ${FIX_BRANCH_PREFIX}… branches to GitHub; "${branch}" is not pushed.`);
     }
-    if (!input.files.length) throw new Error(`La rama ${branch} no tiene cambios que subir.`);
+    if (!input.files.length) throw new Error(`Branch ${branch} has no changes to push.`);
 
     const { data: baseRef } = await octokit.git.getRef({ ...common, ref: `heads/${settings.baseBranch}`, ...requestOptions() });
     const baseSha = baseRef.object.sha;
     const { data: baseCommit } = await octokit.git.getCommit({ ...common, commit_sha: baseSha, ...requestOptions() });
-    // El producto tiene que estar ya en la rama base: si no, el PR crearía una carpeta a medias.
+    // The product must already be on the base branch: otherwise the PR would create a half-complete folder.
     try {
       await octokit.repos.getContent({ ...common, path: `${REMOTE_DIR}/package.json`, ref: baseSha, ...requestOptions() });
     } catch (error) {
       if (statusOf(error) !== 404) throw error;
       throw new GuardError(
-        `La rama ${settings.baseBranch} de ${settings.repo} no tiene la carpeta ${REMOTE_DIR}/: súbela a GitHub antes de abrir PRs.`,
+        `The ${settings.baseBranch} branch of ${settings.repo} does not have the ${REMOTE_DIR}/ folder: push it to GitHub before opening PRs.`,
       );
     }
 
@@ -322,7 +322,7 @@ export class GitHubLink {
     });
     if (newTree.sha === baseCommit.tree.sha) {
       throw new Error(
-        `La carpeta ${REMOTE_DIR}/ de ${settings.baseBranch} en GitHub ya contiene exactamente estos cambios: no hay nada que proponer.`,
+        `The ${REMOTE_DIR}/ folder of ${settings.baseBranch} on GitHub already contains exactly these changes: there is nothing to propose.`,
       );
     }
     const { data: commit } = await octokit.git.createCommit({
@@ -337,13 +337,13 @@ export class GitHubLink {
       await octokit.git.createRef({ ...common, ref: `refs/heads/${branch}`, sha: commit.sha, ...requestOptions() });
     } catch (error) {
       if (statusOf(error) !== 422 || !/already exists/i.test(apiMessage(error))) throw error;
-      // Restos de una ejecución anterior con el mismo nombre: la rama fix/… se reescribe, pero solo si
-      // la dejó la demo (su último commit lleva la marca). Una rama de una persona no se toca.
+      // Leftovers from an earlier run with the same name: the fix/… branch is rewritten, but only if the
+      // demo left it there (its last commit carries the marker). A person's branch is not touched.
       const { data: current } = await octokit.git.getRef({ ...common, ref: `heads/${branch}`, ...requestOptions() });
       const { data: head } = await octokit.git.getCommit({ ...common, commit_sha: current.object.sha, ...requestOptions() });
       if (!head.message?.includes(COMMIT_TRAILER)) {
         throw new GuardError(
-          `La rama ${branch} ya existe en ${settings.repo} y no la ha creado la demo: no se reescribe. Usa otro nombre de rama fix/….`,
+          `Branch ${branch} already exists in ${settings.repo} and the demo did not create it: it is not rewritten. Use another fix/… branch name.`,
         );
       }
       await octokit.git.updateRef({ ...common, ref: `heads/${branch}`, sha: commit.sha, force: true, ...requestOptions() });
@@ -354,8 +354,8 @@ export class GitHubLink {
   // ── Pull requests ──────────────────────────────────────────
 
   /**
-   * Crea el PR, o actualiza título y cuerpo si ya había uno abierto de la demo para la rama. Un PR
-   * abierto por una persona para esa rama se reutiliza tal cual, sin editarlo. Nunca fusiona ni cierra.
+   * Creates the PR, or updates title and body if the demo already had one open for the branch. A PR
+   * opened by a person for that branch is reused as is, without editing. Never merges or closes.
    */
   async openPull(input: { number?: number; branch: string; title: string; body: string }): Promise<GitHubPullRequest> {
     const { octokit, settings } = this.api();
@@ -389,7 +389,7 @@ export class GitHubLink {
       });
       return { number: data.number, url: data.html_url, ci: 'none' };
     }
-    // Justo después de crear la rama, GitHub a veces aún no la reconoce (422): se reintenta un par de veces.
+    // Right after creating the branch GitHub sometimes does not recognise it yet (422): retry a couple of times.
     for (let attempt = 0; ; attempt++) {
       try {
         const { data } = await octokit.pulls.create({
@@ -427,10 +427,10 @@ export class GitHubLink {
   }
 
   /**
-   * Resultado de CI de un commit. La demo no añade ninguna CI al repositorio, así que lo normal es
-   * que el commit no tenga comprobaciones: eso es `none`, no un fallo. Se pregunta una vez por los
-   * check runs; solo si la API no deja leerlos (403, o 404 en instalaciones antiguas) se mira además
-   * GitHub Actions. Una lista vacía es una respuesta, no un motivo para seguir buscando.
+   * CI result of a commit. The demo adds no CI to the repository, so normally the commit has no
+   * checks: that is `none`, not a failure. Check runs are asked for once; only if the API does not
+   * allow reading them (403, or 404 on old installations) are GitHub Actions looked at too.
+   * An empty list is an answer, not a reason to keep looking.
    */
   async ciStatus(sha: string): Promise<CiStatus> {
     const { octokit, settings } = this.api();
@@ -457,18 +457,18 @@ export class GitHubLink {
     }
   }
 
-  // ── Sondeo ─────────────────────────────────────────────────
+  // ── Polling ────────────────────────────────────────────────
 
   #tick?: () => Promise<boolean>;
   #running = false;
   #again = false;
 
-  /** Función de sondeo: devuelve si hay que seguir sondeando (quedan PRs abiertos en GitHub). */
+  /** Polling function: returns whether to keep polling (there are PRs still open on GitHub). */
   setTicker(tick: () => Promise<boolean>): void {
     this.#tick = tick;
   }
 
-  /** Programa un sondeo (cada ~10 s) si hay GitHub, no es modo rápido y no se ha parado. */
+  /** Schedules a poll (every ~10 s) if there is GitHub, it is not fast mode and it has not been stopped. */
   schedule(delayMs = POLL_INTERVAL_MS): void {
     if (this.stopped || this.platform.fast || this.mode !== 'github' || !this.#tick) return;
     if (this.#running) {
@@ -484,7 +484,7 @@ export class GitHubLink {
       try {
         again = await this.#tick!();
       } catch (error) {
-        console.warn(`[bugs] Sondeo de GitHub: ${describeGitHubError(error)}`);
+        console.warn(`[bugs] GitHub polling: ${describeGitHubError(error)}`);
       } finally {
         this.#running = false;
       }
@@ -501,7 +501,7 @@ export class GitHubLink {
 
 const FAILED = new Set(['failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure', 'stale']);
 
-/** null si no hay ninguna ejecución. */
+/** null if there are no runs. */
 function summarize(runs: { status?: string | null; conclusion?: string | null }[]): CiStatus | null {
   if (!runs.length) return null;
   if (runs.some((run) => run.conclusion && FAILED.has(run.conclusion))) return 'failure';
@@ -520,7 +520,7 @@ export function linkFor(platform: PlatformApi): GitHubLink {
   return link;
 }
 
-/** Para todos los sondeos (ProjectModule.stop no recibe la plataforma). */
+/** Stops all polling (ProjectModule.stop does not receive the platform). */
 export function stopAllLinks(): void {
   for (const link of links.values()) {
     link.stopped = true;

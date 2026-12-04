@@ -1,6 +1,6 @@
 /**
- * Manifiestos de agentes: agents/<id>/agent.yaml (snake_case) + prompt.md.
- * Añadir un agente es añadir esa carpeta; el runtime no cambia.
+ * Agent manifests: agents/<id>/agent.yaml (snake_case) + prompt.md.
+ * Adding an agent means adding that folder; the runtime does not change.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,8 +14,8 @@ const EFFORTS: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 function toManifest(dirName: string, yamlText: string, prompt: string): AgentManifest {
   const raw = parse(yamlText) ?? {};
   const id = String(raw.id ?? dirName);
-  if (!TIERS.includes(raw.tier)) throw new Error(`tier no válido: ${raw.tier} (reasoning | fast)`);
-  if (raw.effort !== undefined && !EFFORTS.includes(raw.effort)) throw new Error(`effort no válido: ${raw.effort}`);
+  if (!TIERS.includes(raw.tier)) throw new Error(`invalid tier: ${raw.tier} (reasoning | fast)`);
+  if (raw.effort !== undefined && !EFFORTS.includes(raw.effort)) throw new Error(`invalid effort: ${raw.effort}`);
 
   return {
     id,
@@ -53,11 +53,11 @@ export function createManifestRegistry(rootDir: string): ManifestRegistry {
       try {
         const promptPath = join(agentsDir, dir, 'prompt.md');
         const prompt = existsSync(promptPath) ? readFileSync(promptPath, 'utf8') : '';
-        if (!prompt) console.warn(`[manifiestos] agents/${dir} no tiene prompt.md`);
+        if (!prompt) console.warn(`[manifests] agents/${dir} has no prompt.md`);
         const manifest = toManifest(dir, readFileSync(yamlPath, 'utf8'), prompt);
         next.set(manifest.id, manifest);
       } catch (err) {
-        console.error(`[manifiestos] agents/${dir}/agent.yaml no es válido: ${errorMessage(err)}`);
+        console.error(`[manifests] agents/${dir}/agent.yaml is not valid: ${errorMessage(err)}`);
       }
     }
     manifests = next;
@@ -68,7 +68,7 @@ export function createManifestRegistry(rootDir: string): ManifestRegistry {
   return {
     list: () => [...manifests.values()],
     get(id) {
-      // Si alguien acaba de añadir la carpeta del agente, se recoge sin reiniciar.
+      // If someone has just added the agent's folder, it is picked up without restarting.
       if (!manifests.has(id)) reload();
       return manifests.get(id);
     },

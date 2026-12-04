@@ -1,17 +1,17 @@
-/** Casos y su traza. Toda mutación emite `case.upsert` (y `timeline` al añadir entradas). */
+/** Cases and their trace. Every mutation emits `case.upsert` (and `timeline` when entries are added). */
 import type { Actor, Case, CaseService, CaseStatus, PlatformApi, Scope, TimelineEntry } from './contracts.ts';
 import { newId, nowIso, truncate } from './util.ts';
 
 const COLLECTION = 'cases';
 const OPEN_STATUSES: CaseStatus[] = ['open', 'running', 'waiting_approval', 'escalated'];
-const RESOLVED_BY: Record<Actor, string> = { rule: 'una regla', agent: 'el agente', human: 'una persona' };
+const RESOLVED_BY: Record<Actor, string> = { rule: 'a rule', agent: 'the agent', human: 'a person' };
 
 export function createCaseService(platform: PlatformApi): CaseService {
   const { store, events } = platform;
 
   function mustGet(id: string): Case {
     const found = store.get<Case>(COLLECTION, id);
-    if (!found) throw new Error(`Caso no encontrado: ${id}`);
+    if (!found) throw new Error(`Case not found: ${id}`);
     return found;
   }
 
@@ -55,7 +55,7 @@ export function createCaseService(platform: PlatformApi): CaseService {
       store.put(COLLECTION, record);
       service.addTimeline(record.id, {
         kind: 'created',
-        title: 'Caso creado',
+        title: 'Case created',
         detail: `${input.title} · ${platform.directory.describeScope(scope)}`,
       });
       return record;
@@ -102,7 +102,7 @@ export function createCaseService(platform: PlatformApi): CaseService {
       if (summary) record.summary = summary;
       service.addTimeline(id, {
         kind: 'status',
-        title: `Resuelto por ${RESOLVED_BY[by]}`,
+        title: `Resolved by ${RESOLVED_BY[by]}`,
         detail: summary ? truncate(summary, 600) : undefined,
         actor: by,
       });
@@ -112,10 +112,10 @@ export function createCaseService(platform: PlatformApi): CaseService {
     escalate(id, reason) {
       const record = mustGet(id);
       record.status = 'escalated';
-      service.addTimeline(id, { kind: 'status', title: 'Escalado a una persona', detail: reason });
+      service.addTimeline(id, { kind: 'status', title: 'Escalated to a person', detail: reason });
       platform.notifications.push({
         level: 'warning',
-        title: `Caso escalado: ${record.title}`,
+        title: `Case escalated: ${record.title}`,
         detail: reason,
         caseId: id,
         project: record.project,

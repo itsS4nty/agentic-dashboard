@@ -1,4 +1,4 @@
-/** config/models.yaml: los agentes piden un tier; aquí se resuelve el modelo y la tarifa. */
+/** config/models.yaml: agents ask for a tier; the model and its price are resolved here. */
 import { join } from 'node:path';
 import type { LlmProviderId, ModelTier } from './contracts.ts';
 import { readYamlFile } from './util.ts';
@@ -6,7 +6,7 @@ import { readYamlFile } from './util.ts';
 export interface TierConfig {
   anthropic: string;
   bedrock: string;
-  /** USD por millón de tokens. */
+  /** USD per million tokens. */
   pricing: { input: number; output: number };
 }
 
@@ -20,7 +20,7 @@ export function loadModelsConfig(rootDir: string): ModelsConfig {
   const raw = readYamlFile(path) ?? {};
   const tier = (name: ModelTier): TierConfig => {
     const t = raw.tiers?.[name];
-    if (!t?.anthropic || !t?.bedrock) throw new Error(`${path}: falta el tier "${name}" con anthropic y bedrock`);
+    if (!t?.anthropic || !t?.bedrock) throw new Error(`${path}: the "${name}" tier with anthropic and bedrock is missing`);
     return {
       anthropic: String(t.anthropic),
       bedrock: String(t.bedrock),
@@ -33,7 +33,7 @@ export function loadModelsConfig(rootDir: string): ModelsConfig {
   };
 }
 
-/** El modo simulado usa los IDs de la API de Anthropic para que las etiquetas sean realistas. */
+/** Simulated mode uses the Anthropic API IDs so that the labels are realistic. */
 export function modelIdFor(models: ModelsConfig, provider: LlmProviderId, tier: ModelTier): string {
   return provider === 'bedrock' ? models.tiers[tier].bedrock : models.tiers[tier].anthropic;
 }

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 /**
- * El dial (docs/DESIGN.md § 6).
+ * The dial (docs/DESIGN.md § 6).
  *
- * Una tarjeta por proyecto con una tabla de acciones: nombre legible e id, riesgo, nivel
- * (control segmentado), condiciones y excepciones. Debajo, las excepciones por cliente con su
- * alta y baja. Los cambios se aplican en caliente: el nivel de una acción cambia al instante y
- * vuelve atrás con un mensaje si el servidor lo rechaza; lo que se ve es lo que confirma el
- * servidor (y lo que llega por `live.policy` a través de `catalog`).
+ * One card per project with a table of actions: readable name and id, risk, level
+ * (segmented control), conditions and exceptions. Below, the exceptions per customer with their
+ * creation and removal. Changes apply on the fly: an action's level changes instantly and
+ * rolls back with a message if the server rejects it; what you see is what the server
+ * confirms (and what arrives through `live.policy` via `catalog`).
  *
- * La tabla se pliega según el ancho de la tarjeta: a partir de 1160px, cinco columnas; por
- * debajo, el riesgo pasa junto al nombre y las excepciones bajo las condiciones; por debajo de
- * 760px, cada acción es un bloque.
+ * The table folds according to the card's width: from 1180px, five columns; below
+ * that, risk moves next to the name and exceptions under the conditions; below
+ * 840px, each action is a block.
  */
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import type { ActionPolicy, AutonomyLevel, PolicyOverride, RiskClass, Scope } from '../../../platform/contracts.ts';
@@ -42,58 +42,57 @@ import LoadState from './project/LoadState.vue';
 
 onMounted(() => void loadPolicies());
 
-// ── Nombres legibles ────────────────────────────────────
-// La API solo da el nombre técnico; en la tabla se muestra un nombre corto en español.
-const NOMBRE_ACCION: Record<string, string> = {
-  dispositivo_get_fleet_status: 'Consultar el estado de los dispositivos',
-  dispositivo_get_device: 'Ver la ficha de un dispositivo',
-  dispositivo_get_device_history: 'Ver el historial de un dispositivo',
-  dispositivo_restart_device: 'Reiniciar un dispositivo',
-  dispositivo_notify_store: 'Avisar a la tienda',
-  dispositivo_open_field_ticket: 'Pedir visita de técnico',
-  dispositivo_report_suspected_bug: 'Reportar un posible bug',
-  bugs_list_files: 'Listar los ficheros del repositorio',
-  bugs_read_file: 'Leer un fichero',
-  bugs_search_code: 'Buscar en el código',
-  bugs_run_tests: 'Ejecutar los tests',
-  bugs_propose_fix: 'Proponer un arreglo',
-  bugs_open_pr: 'Abrir un pull request',
-  facturas_get_invoice: 'Leer una factura',
-  facturas_get_contract: 'Leer un contrato',
-  facturas_record_finding: 'Registrar un hallazgo',
-  facturas_propose_correction: 'Proponer una corrección',
-  soporte_get_ticket: 'Leer un ticket',
-  soporte_lookup_customer: 'Consultar la ficha de la tienda',
-  soporte_classify_ticket: 'Clasificar un ticket',
-  soporte_draft_reply: 'Redactar un borrador',
-  soporte_send_reply: 'Enviar la respuesta',
-  soporte_escalate_ticket: 'Escalar a una persona',
-  soporte_flag_suspicious: 'Marcar como sospechoso',
-  soporte_issue_credit: 'Emitir un abono',
-  plataforma_get_request: 'Leer la solicitud de agente',
-  plataforma_write_file: 'Escribir un fichero del agente',
-  plataforma_validate: 'Validar el agente',
-  plataforma_open_pr: 'Abrir el pull request del agente',
+// ── Readable names ──────────────────────────────────────
+// The API only gives the technical name; the table shows a short readable name.
+const ACTION_NAME: Record<string, string> = {
+  devices_get_fleet_status: 'Check the status of the devices',
+  devices_get_device: 'View a device record',
+  devices_get_device_history: 'View a device history',
+  devices_restart_device: 'Restart a device',
+  devices_notify_store: 'Notify the shop',
+  devices_open_field_ticket: 'Request a technician visit',
+  devices_report_suspected_bug: 'Report a possible bug',
+  bugs_list_files: 'List the repository files',
+  bugs_read_file: 'Read a file',
+  bugs_search_code: 'Search the code',
+  bugs_run_tests: 'Run the tests',
+  bugs_propose_fix: 'Propose a fix',
+  bugs_open_pr: 'Open a pull request',
+  invoices_get_invoice: 'Read an invoice',
+  invoices_get_contract: 'Read a contract',
+  invoices_record_finding: 'Record a finding',
+  invoices_propose_correction: 'Propose a correction',
+  support_get_ticket: 'Read a ticket',
+  support_lookup_customer: 'Look up the shop record',
+  support_classify_ticket: 'Classify a ticket',
+  support_draft_reply: 'Write a draft',
+  support_send_reply: 'Send the reply',
+  support_escalate_ticket: 'Escalate to a person',
+  support_flag_suspicious: 'Flag as suspicious',
+  support_issue_credit: 'Issue a credit',
+  platform_get_request: 'Read the agent request',
+  platform_write_file: 'Write an agent file',
+  platform_validate: 'Validate the agent',
+  platform_open_pr: "Open the agent's pull request",
 };
 
-function nombreLegible(name: string, description: string): string {
-  // El proyecto de dispositivos se llamó `flota`: un servidor con los nombres antiguos también vale.
-  const conocido = NOMBRE_ACCION[name] ?? NOMBRE_ACCION[name.replace(/^flota_/, 'dispositivo_')];
-  if (conocido) return conocido;
-  const frase = description.split(/[.(:;]/)[0]?.trim();
-  if (frase && frase.length <= 60) return frase;
-  const sinProyecto = name.includes('_') ? name.slice(name.indexOf('_') + 1) : name;
-  const texto = sinProyecto.replace(/_/g, ' ');
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
+function readableName(name: string, description: string): string {
+  const known = ACTION_NAME[name];
+  if (known) return known;
+  const phrase = description.split(/[.(:;]/)[0]?.trim();
+  if (phrase && phrase.length <= 60) return phrase;
+  const withoutProject = name.includes('_') ? name.slice(name.indexOf('_') + 1) : name;
+  const text = withoutProject.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** «Pan de Pueblo · Pide permiso». Si no cabe, parte antes de «· nivel», nunca dentro. */
+/** “Pan de Pueblo · Asks first”. If it does not fit, it breaks before “· level”, never inside it. */
 const exceptionLabel = (o: PolicyOverride) =>
   `${describeScope(o.scope)} ·\u00a0${LEVEL_LABEL[o.level].replace(/ /g, '\u00a0')}`;
 
-/** Trozos de un nombre técnico cortados tras cada guion bajo, para poder partir la línea ahí. */
+/** Pieces of a technical name cut after each underscore, so the line can break there. */
 const idParts = (name: string) => name.split(/(?<=_)/);
 
 const levelOptions: SegmentedOption<AutonomyLevel>[] = LEVELS.map((level) => ({
@@ -102,14 +101,14 @@ const levelOptions: SegmentedOption<AutonomyLevel>[] = LEVELS.map((level) => ({
   title: LEVEL_HINT[level],
 }));
 
-// ── Avisos para lectores de pantalla ────────────────────
+// ── Announcements for screen readers ────────────────────
 const announcement = ref('');
 function announce(text: string) {
   announcement.value = '';
   void nextTick(() => (announcement.value = text));
 }
 
-// ── Filas ───────────────────────────────────────────────
+// ── Rows ────────────────────────────────────────────────
 interface ActionRow {
   name: string;
   label: string;
@@ -139,7 +138,7 @@ const rows = computed<ActionRow[]>(() => {
     const description = tool?.description ?? '';
     return {
       name,
-      label: nombreLegible(name, description),
+      label: readableName(name, description),
       project: tool?.project ?? name.split('_')[0],
       description,
       risk,
@@ -165,14 +164,14 @@ function groupByProject(list: ActionRow[]) {
     .map(([project, items]) => ({ project, name: projectName(project), items }));
 }
 
-// ── Filtro y grupos ─────────────────────────────────────
+// ── Filter and groups ───────────────────────────────────
 const showReads = ref(false);
 const readCount = computed(() => rows.value.filter((r) => r.risk === 'read').length);
 const groups = computed(() => groupByProject(rows.value.filter((r) => showReads.value || r.risk !== 'read')));
 const actionOptions = computed(() => groupByProject(rows.value));
 const labelOf = (action: string) => rows.value.find((r) => r.name === action)?.label ?? action;
 
-// ── Confirmación «Aplicado» ─────────────────────────────
+// ── “Applied” confirmation ──────────────────────────────
 const saving = reactive<Record<string, boolean>>({});
 const saved = reactive<Record<string, boolean>>({});
 const rowErrors = reactive<Record<string, string>>({});
@@ -185,13 +184,13 @@ function flashSaved(key: string) {
   savedTimers[key] = setTimeout(() => delete saved[key], 2200);
 }
 
-// ── Cambiar el nivel de una acción ──────────────────────
+// ── Change an action's level ────────────────────────────
 async function setLevel(action: string, level: AutonomyLevel) {
   const cfg = config.value;
   if (!cfg) return;
   const existing = cfg.actions.find((p) => p.action === action);
   const previous = existing?.level;
-  // Cambio optimista: el control cambia al instante y vuelve atrás si el servidor falla.
+  // Optimistic change: the control changes instantly and rolls back if the server fails.
   if (existing) existing.level = level;
   else cfg.actions.push({ action, level });
 
@@ -205,7 +204,7 @@ async function setLevel(action: string, level: AutonomyLevel) {
     if (requestSeq[action] !== seq) return;
     setPolicyConfig(next);
     flashSaved(action);
-    announce(`${labelOf(action)}: ${LEVEL_LABEL[level]}. Aplicado.`);
+    announce(`${labelOf(action)}: ${LEVEL_LABEL[level]}. Applied.`);
   } catch (err) {
     if (requestSeq[action] !== seq) return;
     const current = catalog.policies?.config;
@@ -213,13 +212,13 @@ async function setLevel(action: string, level: AutonomyLevel) {
     if (entry && previous) entry.level = previous;
     else if (current && !previous) current.actions = current.actions.filter((p) => p.action !== action);
     rowErrors[action] = errorMessage(err);
-    announce(`No se aplicó el cambio en ${labelOf(action)}: ${rowErrors[action]}`);
+    announce(`The change to ${labelOf(action)} was not applied: ${rowErrors[action]}`);
   } finally {
     if (requestSeq[action] === seq) saving[action] = false;
   }
 }
 
-// ── Excepciones por cliente o tienda ────────────────────
+// ── Exceptions per customer or shop ─────────────────────
 const overrideKey = (scope: Scope, action: string) => `${scope.clientId ?? ''}|${scope.siteId ?? ''}|${action}`;
 
 const overrideRows = computed(() =>
@@ -227,7 +226,7 @@ const overrideRows = computed(() =>
     .map((o) => ({
       ...o,
       key: overrideKey(o.scope, o.action),
-      kind: o.scope.siteId ? 'Tienda' : 'Cliente',
+      kind: o.scope.siteId ? 'Shop' : 'Customer',
       defaultLevel: rows.value.find((r) => r.name === o.action)?.level,
     }))
     .sort((a, b) => describeScope(a.scope).localeCompare(describeScope(b.scope)) || a.action.localeCompare(b.action)),
@@ -236,7 +235,7 @@ const overrideRows = computed(() =>
 const overrideBusy = reactive<Record<string, boolean>>({});
 const removing = reactive<Record<string, boolean>>({});
 const overrideError = ref('');
-/** Dónde enseñar el último fallo: en la fila de esa excepción o en el formulario de alta. */
+/** Where to show the last failure: in that exception's row or in the creation form. */
 const overrideErrorAt = ref('');
 
 async function saveOverride(scope: Scope, action: string, level: AutonomyLevel | null) {
@@ -249,21 +248,21 @@ async function saveOverride(scope: Scope, action: string, level: AutonomyLevel |
     flashSaved(key);
     announce(
       level
-        ? `Excepción de ${describeScope(scope)}: ${LEVEL_LABEL[level]}. Aplicado.`
-        : `Excepción de ${describeScope(scope)} quitada.`,
+        ? `Exception for ${describeScope(scope)}: ${LEVEL_LABEL[level]}. Applied.`
+        : `Exception for ${describeScope(scope)} removed.`,
     );
     return true;
   } catch (err) {
     overrideError.value = errorMessage(err);
     overrideErrorAt.value = key;
-    announce(`No se pudo guardar la excepción: ${overrideError.value}`);
+    announce(`The exception could not be saved: ${overrideError.value}`);
     return false;
   } finally {
     overrideBusy[key] = false;
   }
 }
 
-/** Nivel de una excepción: mientras se guarda, ignora cambios nuevos sin quitarle el foco. */
+/** Level of an exception: while saving, it ignores new changes without taking away its focus. */
 function turnOverride(o: { scope: Scope; action: string; key: string }, level: AutonomyLevel) {
   if (overrideBusy[o.key]) return;
   void saveOverride(o.scope, o.action, level);
@@ -283,26 +282,26 @@ const draft = reactive({ clientId: '', siteId: '', action: '', level: 'approve' 
 const draftSites = computed(() => clients().find((c) => c.id === draft.clientId)?.sites ?? []);
 const draftDefault = computed(() => rows.value.find((r) => r.name === draft.action)?.level);
 const draftScopeName = computed(() => {
-  if (!draft.clientId) return 'este ámbito';
+  if (!draft.clientId) return 'this scope';
   return draft.siteId ? describeScope({ siteId: draft.siteId }) : clientName(draft.clientId);
 });
 const adding = ref(false);
 
 async function addOverride() {
   if (!draft.clientId || !draft.action || adding.value) return;
-  // Una excepción de tienda se identifica por la tienda; la de cliente, por el cliente.
+  // A shop exception is identified by the shop; a customer one, by the customer.
   const scope: Scope = draft.siteId ? { siteId: draft.siteId } : { clientId: draft.clientId };
   adding.value = true;
   const ok = await saveOverride(scope, draft.action, draft.level);
   adding.value = false;
-  if (!ok) overrideErrorAt.value = 'alta';
+  if (!ok) overrideErrorAt.value = 'add';
   if (ok) {
     draft.action = '';
     draft.siteId = '';
   }
 }
 
-// ── Volver a policies.yaml ──────────────────────────────
+// ── Back to policies.yaml ───────────────────────────────
 const resetting = ref(false);
 const resetDone = ref(false);
 const resetError = ref('');
@@ -315,12 +314,12 @@ async function resetConfig() {
   try {
     setPolicyConfig(await api.resetPolicies());
     resetDone.value = true;
-    announce('Configuración restaurada.');
+    announce('Configuration restored.');
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => (resetDone.value = false), 2500);
   } catch (err) {
     resetError.value = errorMessage(err);
-    announce(`No se pudo restaurar la configuración: ${resetError.value}`);
+    announce(`The configuration could not be restored: ${resetError.value}`);
   } finally {
     resetting.value = false;
   }
@@ -329,22 +328,22 @@ async function resetConfig() {
 
 <template>
   <div class="dial">
-    <PageHeader title="El dial" description="El nivel es un techo: las condiciones solo pueden bajarlo o bloquear.">
+    <PageHeader title="The dial" description="The level is a ceiling: conditions can only lower it or block.">
       <template #actions>
-        <StatusDot v-if="resetDone" class="header-note" status="success" muted label="Configuración restaurada" />
+        <StatusDot v-if="resetDone" class="header-note" status="success" muted label="Configuration restored" />
         <StatusDot
           v-else-if="resetError"
           class="header-note"
           status="danger"
-          :label="`No se pudo restaurar: ${resetError}`"
+          :label="`Could not be restored: ${resetError}`"
         />
         <Button
           :loading="resetting"
           :disabled="!catalog.policies"
-          title="Restaura config/policies.yaml: niveles y excepciones"
+          title="Restores config/policies.yaml: levels and exceptions"
           @click="resetConfig"
         >
-          Volver a la configuración
+          Revert to configuration
         </Button>
       </template>
     </PageHeader>
@@ -356,10 +355,10 @@ async function resetConfig() {
         :loading="!catalog.policiesError"
         :error="catalog.policiesError || null"
         :has-data="false"
-        what="la política"
+        what="the policy"
       />
       <div v-if="catalog.policiesError">
-        <Button size="sm" @click="loadPolicies(true)">Reintentar</Button>
+        <Button size="sm" @click="loadPolicies(true)">Retry</Button>
       </div>
     </div>
 
@@ -374,32 +373,32 @@ async function resetConfig() {
             @click="showReads = !showReads"
           >
             <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-            <span class="switch__label">Mostrar acciones de solo lectura</span>
+            <span class="switch__label">Show read-only actions</span>
             <span class="switch__count">{{ readCount }}</span>
           </button>
         </div>
 
-        <!-- Una tarjeta por proyecto -->
+        <!-- One card per project -->
         <Card v-for="group in groups" :key="group.project" :title="group.name" :padded="false">
           <div class="dial-table">
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col" class="col-action">Acción</th>
-                  <th scope="col" class="col-risk">Riesgo</th>
-                  <th scope="col" class="col-level">Nivel</th>
+                  <th scope="col" class="col-action">Action</th>
+                  <th scope="col" class="col-risk">Risk</th>
+                  <th scope="col" class="col-level">Level</th>
                   <th scope="col" class="col-cond">
-                    <span class="only-wide">Condiciones</span>
-                    <span class="only-fold">Condiciones y excepciones</span>
+                    <span class="only-wide">Conditions</span>
+                    <span class="only-fold">Conditions and exceptions</span>
                   </th>
-                  <th scope="col" class="col-exc">Excepciones</th>
+                  <th scope="col" class="col-exc">Exceptions</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="row in group.items" :key="row.name">
                   <td class="col-action">
                     <div class="line line--action">
-                      <span :id="`accion-${row.name}`" class="name" :title="row.description || undefined">
+                      <span :id="`action-${row.name}`" class="name" :title="row.description || undefined">
                         {{ row.label }}
                       </span>
                       <span v-if="row.risk" class="fold-risk only-fold">
@@ -436,29 +435,29 @@ async function resetConfig() {
                         size="sm"
                         :options="levelOptions"
                         :model-value="row.level"
-                        :aria-label="`Nivel de ${row.label}`"
+                        :aria-label="`Level of ${row.label}`"
                         @update:model-value="setLevel(row.name, $event)"
                       />
                     </div>
                     <div class="meta">
-                      <StatusDot v-if="saving[row.name]" status="pending" muted label="Guardando…" />
+                      <StatusDot v-if="saving[row.name]" status="pending" muted label="Saving…" />
                       <StatusDot
                         v-else-if="rowErrors[row.name]"
                         status="danger"
-                        :label="`No se aplicó: ${rowErrors[row.name]}. Vuelve a «${LEVEL_LABEL[row.level]}».`"
+                        :label="`Not applied: ${rowErrors[row.name]}. Back to “${LEVEL_LABEL[row.level]}”.`"
                       />
                       <StatusDot
                         v-else-if="saved[row.name]"
                         status="success"
                         muted
-                        label="Aplicado"
-                        title="Aplicado en caliente: vale para la siguiente acción"
+                        label="Applied"
+                        title="Applied on the fly: valid from the next action"
                       />
                       <span
                         v-else-if="!row.configured"
-                        title="Sin entrada en config/policies.yaml: se usa el nivel por defecto"
+                        title="No entry in config/policies.yaml: the default level is used"
                       >
-                        Por defecto
+                        By default
                       </span>
                     </div>
                   </td>
@@ -469,9 +468,9 @@ async function resetConfig() {
                         v-for="cond in row.policy.conditions"
                         :key="cond.label"
                         class="cond"
-                        :title="`${conditionEffect(cond.decision)} · Predicados: ${cond.when.join(' y ')}`"
+                        :title="`${conditionEffect(cond.decision)} · Predicates: ${cond.when.join(' and ')}`"
                       >
-                        Si {{ minuscula(cond.label) }}
+                        If {{ lowerFirst(cond.label) }}
                         <span class="cond__effect">
                           <span class="cond__arrow" aria-hidden="true">→</span>
                           <Badge
@@ -492,7 +491,7 @@ async function resetConfig() {
                         class="exc-badge"
                         variant="outline"
                         :label="exceptionLabel(o)"
-                        :title="`${describeScope(o.scope)}: «${LEVEL_LABEL[o.level]}» en lugar de «${LEVEL_LABEL[row.level]}»`"
+                        :title="`${describeScope(o.scope)}: “${LEVEL_LABEL[o.level]}” instead of “${LEVEL_LABEL[row.level]}”`"
                       />
                     </div>
                   </td>
@@ -506,7 +505,7 @@ async function resetConfig() {
                           class="exc-badge"
                           variant="outline"
                           :label="exceptionLabel(o)"
-                          :title="`${describeScope(o.scope)}: «${LEVEL_LABEL[o.level]}» en lugar de «${LEVEL_LABEL[row.level]}»`"
+                          :title="`${describeScope(o.scope)}: “${LEVEL_LABEL[o.level]}” instead of “${LEVEL_LABEL[row.level]}”`"
                         />
                       </template>
                       <span v-else class="none">—</span>
@@ -519,20 +518,20 @@ async function resetConfig() {
         </Card>
       </div>
 
-      <!-- Excepciones por cliente -->
+      <!-- Exceptions per customer -->
       <Card
-        title="Excepciones por cliente"
-        description="Sustituyen el nivel por defecto para un cliente o una tienda."
+        title="Exceptions per customer"
+        description="They replace the default level for a customer or a shop."
         :padded="false"
       >
         <div v-if="overrideRows.length" class="dial-table">
           <table class="table">
             <thead>
               <tr>
-                <th scope="col" class="col-scope">Ámbito</th>
-                <th scope="col" class="col-x-action">Acción</th>
-                <th scope="col" class="col-level">Nivel</th>
-                <th scope="col" class="col-remove"><span class="sr-only">Quitar</span></th>
+                <th scope="col" class="col-scope">Scope</th>
+                <th scope="col" class="col-x-action">Action</th>
+                <th scope="col" class="col-level">Level</th>
+                <th scope="col" class="col-remove"><span class="sr-only">Remove</span></th>
               </tr>
             </thead>
             <tbody>
@@ -559,19 +558,19 @@ async function resetConfig() {
                       size="sm"
                       :options="levelOptions"
                       :model-value="o.level"
-                      :aria-label="`Nivel de ${labelOf(o.action)} para ${describeScope(o.scope)}`"
+                      :aria-label="`Level of ${labelOf(o.action)} for ${describeScope(o.scope)}`"
                       @update:model-value="turnOverride(o, $event)"
                     />
                   </div>
                   <div class="meta">
-                    <StatusDot v-if="overrideBusy[o.key]" status="pending" muted label="Guardando…" />
+                    <StatusDot v-if="overrideBusy[o.key]" status="pending" muted label="Saving…" />
                     <StatusDot
                       v-else-if="overrideError && overrideErrorAt === o.key"
                       status="danger"
-                      :label="`No se pudo guardar: ${overrideError}. Sigue en «${LEVEL_LABEL[o.level]}».`"
+                      :label="`Could not be saved: ${overrideError}. Still on “${LEVEL_LABEL[o.level]}”.`"
                     />
-                    <StatusDot v-else-if="saved[o.key]" status="success" muted label="Aplicado" />
-                    <span v-else-if="o.defaultLevel">Por defecto: {{ LEVEL_LABEL[o.defaultLevel] }}</span>
+                    <StatusDot v-else-if="saved[o.key]" status="success" muted label="Applied" />
+                    <span v-else-if="o.defaultLevel">By default: {{ LEVEL_LABEL[o.defaultLevel] }}</span>
                   </div>
                 </td>
 
@@ -580,10 +579,10 @@ async function resetConfig() {
                     <Button
                       size="sm"
                       :loading="removing[o.key]"
-                      :aria-label="`Quitar la excepción de ${labelOf(o.action)} para ${describeScope(o.scope)}`"
+                      :aria-label="`Remove the exception for ${labelOf(o.action)} for ${describeScope(o.scope)}`"
                       @click="removeOverride(o)"
                     >
-                      Quitar
+                      Remove
                     </Button>
                   </div>
                 </td>
@@ -592,52 +591,52 @@ async function resetConfig() {
           </table>
         </div>
         <div v-else class="no-exceptions">
-          <EmptyState compact title="Sin excepciones: todos los clientes usan el nivel por defecto." />
+          <EmptyState compact title="No exceptions: every customer uses the default level." />
         </div>
 
         <template #footer>
           <div class="add-wrap">
-          <form class="add" aria-label="Añadir excepción" @submit.prevent="addOverride">
+          <form class="add" aria-label="Add exception" @submit.prevent="addOverride">
             <label class="field">
-              <span class="field__label">Cliente</span>
+              <span class="field__label">Customer</span>
               <select v-model="draft.clientId" required @change="draft.siteId = ''">
-                <option value="" disabled>Elige cliente</option>
+                <option value="" disabled>Choose a customer</option>
                 <option v-for="c in clients()" :key="c.id" :value="c.id">{{ c.name }}</option>
               </select>
             </label>
             <label class="field">
-              <span class="field__label">Tienda</span>
+              <span class="field__label">Shop</span>
               <select v-model="draft.siteId" :disabled="!draft.clientId">
-                <option value="">Todas sus tiendas</option>
+                <option value="">All their shops</option>
                 <option v-for="s in draftSites" :key="s.id" :value="s.id">{{ s.name }} ({{ s.city }})</option>
               </select>
             </label>
             <label class="field field--wide">
-              <span class="field__label">Acción</span>
+              <span class="field__label">Action</span>
               <select v-model="draft.action" required>
-                <option value="" disabled>Elige acción</option>
+                <option value="" disabled>Choose an action</option>
                 <optgroup v-for="g in actionOptions" :key="g.project" :label="g.name">
                   <option v-for="r in g.items" :key="r.name" :value="r.name">{{ r.label }}</option>
                 </optgroup>
               </select>
             </label>
             <label class="field">
-              <span class="field__label">Nivel</span>
+              <span class="field__label">Level</span>
               <select v-model="draft.level">
                 <option v-for="level in LEVELS" :key="level" :value="level">{{ LEVEL_LABEL[level] }}</option>
               </select>
             </label>
             <div class="add__submit">
               <Button type="submit" variant="primary" :loading="adding" :disabled="!draft.clientId || !draft.action">
-                Añadir excepción
+                Add exception
               </Button>
             </div>
 
-            <p v-if="overrideError && overrideErrorAt === 'alta'" class="add__note">
-              <StatusDot status="danger" :label="`No se pudo guardar la excepción: ${overrideError}`" />
+            <p v-if="overrideError && overrideErrorAt === 'add'" class="add__note">
+              <StatusDot status="danger" :label="`The exception could not be saved: ${overrideError}`" />
             </p>
             <p v-else-if="draftDefault" class="add__note">
-              Sustituye a «{{ LEVEL_LABEL[draftDefault] }}» en {{ draftScopeName }}.
+              Replaces “{{ LEVEL_LABEL[draftDefault] }}” for {{ draftScopeName }}.
             </p>
           </form>
           </div>
@@ -675,7 +674,7 @@ async function resetConfig() {
   align-self: stretch;
 }
 
-/* ── Interruptor de solo lectura ───────────────────────── */
+/* ── Read-only switch ───────────────────────── */
 .toolbar {
   display: flex;
   align-items: center;
@@ -740,7 +739,7 @@ async function resetConfig() {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Tablas ────────────────────────────────────────────── */
+/* ── Tables ────────────────────────────────────────────── */
 .dial-table {
   container: dial-table / inline-size;
   min-width: 0;
@@ -752,7 +751,7 @@ async function resetConfig() {
   vertical-align: top;
 }
 
-/* Primera línea de cada celda a 28px (la altura del control) y línea de metadatos de 20px debajo. */
+/* First line of each cell at 28px (the control's height) and a 20px metadata line below. */
 .line {
   display: flex;
   flex-wrap: wrap;
@@ -765,7 +764,7 @@ async function resetConfig() {
 .line--end {
   justify-content: flex-end;
 }
-/* Nombre de la acción: parte línea él solo; el riesgo plegado se queda a la derecha. */
+/* Action name: it wraps on its own; the folded risk stays on the right. */
 .line--action {
   flex-wrap: nowrap;
   align-items: flex-start;
@@ -824,21 +823,21 @@ async function resetConfig() {
   color: var(--fg-muted);
   text-wrap: pretty;
 }
-/* La flecha y la decisión van juntas: si no caben, bajan las dos a la línea siguiente. */
+/* The arrow and the decision stay together: if they do not fit, both drop to the next line. */
 .cond__effect {
   white-space: nowrap;
 }
 .cond__arrow {
   color: var(--fg-subtle);
 }
-/* El badge mide lo mismo que la línea: alineado arriba no la engorda. */
+/* The badge is as tall as the line: aligned to the top it does not thicken it. */
 .cond__badge {
   vertical-align: top;
 }
 .excs {
   gap: 4px;
 }
-/* Un ámbito largo (cliente · tienda · nivel) parte línea dentro del badge en vez de recortarse. */
+/* A long scope (customer · shop · level) wraps inside the badge instead of being cut off. */
 .excs .exc-badge {
   height: auto;
   min-height: 20px;
@@ -852,19 +851,19 @@ async function resetConfig() {
   padding: 16px;
 }
 
-/* Columnas (tabla de ancho fijo: las mismas posiciones en todas las tarjetas). */
+/* Columns (fixed-width table: the same positions on every card). */
 th.col-action {
-  width: 220px;
+  width: 208px;
 }
 th.col-risk {
-  width: 124px;
+  width: 132px;
 }
-/* 24px de padding + el control segmentado pequeño de cuatro niveles (unos 354px). */
+/* 24px of padding + the small four-level segmented control (about 408px). */
 th.col-level {
-  width: 380px;
+  width: 432px;
 }
 th.col-exc {
-  width: 232px;
+  width: 204px;
 }
 th.col-scope {
   width: 22%;
@@ -877,8 +876,8 @@ th.col-remove {
   display: none;
 }
 
-/* Medio: el riesgo pasa bajo el id y las excepciones bajo las condiciones. */
-@container dial-table (max-width: 1159px) {
+/* Medium: risk moves under the id and exceptions under the conditions. */
+@container dial-table (max-width: 1179px) {
   th.col-action {
     width: 30%;
   }
@@ -901,8 +900,8 @@ th.col-remove {
   }
 }
 
-/* Estrecho: cada fila es un bloque. */
-@container dial-table (max-width: 759px) {
+/* Narrow: each row is a block. */
+@container dial-table (max-width: 839px) {
   .dial-table table.table,
   .dial-table table.table tbody {
     display: block;
@@ -935,14 +934,14 @@ th.col-remove {
   .line--end {
     justify-content: flex-start;
   }
-  /* Sin huecos: en bloque sobran la línea de metadatos vacía y el guion de «sin condiciones». */
+  /* No gaps: in block layout the empty metadata line and the “no conditions” dash are unnecessary. */
   .col-level .meta:empty,
   .cond-empty {
     display: none;
   }
 }
 
-/* ── Alta de excepciones ───────────────────────────────── */
+/* ── Adding exceptions ───────────────────────────────── */
 .add-wrap {
   container: add / inline-size;
   flex: 1 1 100%;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Carga inicial y errores del snapshot. Con datos previos, el error no tapa la vista.
- * API conservada: `loading`, `error`, `hasData`, `what`.
+ * Initial load and snapshot errors. With earlier data, the error does not cover the view.
+ * API kept: `loading`, `error`, `hasData`, `what`.
  */
 import StatusDot from '../../ui/StatusDot.vue';
 
@@ -10,13 +10,13 @@ defineProps<{ loading: boolean; error: string | null; hasData: boolean; what: st
 
 <template>
   <p v-if="!hasData && loading" class="load" role="status">
-    <StatusDot status="pending" muted :label="`Cargando ${what}…`" />
+    <StatusDot status="pending" muted :label="`Loading ${what}…`" />
   </p>
   <div v-else-if="error" class="load-error" role="status">
-    <StatusDot status="danger" :label="`No se pudo cargar ${what}.`" class="load-error__title" />
+    <StatusDot status="danger" :label="`Could not load ${what}.`" class="load-error__title" />
     <p class="load-error__detail">
       <span class="mono">{{ error }}</span>
-      <template v-if="hasData"> · Se muestra el último estado conocido.</template>
+      <template v-if="hasData"> · Showing the last known state.</template>
     </p>
   </div>
 </template>

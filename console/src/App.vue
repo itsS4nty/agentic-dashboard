@@ -11,23 +11,23 @@ import StatusDot from './ui/StatusDot.vue';
 import Tabs from './ui/Tabs.vue';
 import ThemeSwitcher from './ui/ThemeSwitcher.vue';
 import type { TabItem } from './ui/types.ts';
-import AgentesView from './views/AgentesView.vue';
-import AprobacionesView from './views/AprobacionesView.vue';
-import CasosView from './views/CasosView.vue';
-import CodigoView from './views/CodigoView.vue';
-import CrearAgenteView from './views/CrearAgenteView.vue';
-import DispositivoView from './views/DispositivoView.vue';
+import AgentsView from './views/AgentsView.vue';
+import ApprovalsView from './views/ApprovalsView.vue';
+import CasesView from './views/CasesView.vue';
+import CodeView from './views/CodeView.vue';
+import CreateAgentView from './views/CreateAgentView.vue';
+import DevicesView from './views/DevicesView.vue';
 import DialView from './views/DialView.vue';
-import FacturasView from './views/FacturasView.vue';
-import ResumenView from './views/ResumenView.vue';
-import SoporteView from './views/SoporteView.vue';
+import InvoicesView from './views/InvoicesView.vue';
+import OverviewView from './views/OverviewView.vue';
+import SupportView from './views/SupportView.vue';
 
 
-/** Ruta oculta con todos los componentes base, para revisión visual. No aparece en las pestañas. */
+/** Hidden route with all the base components, for visual review. It does not appear in the tabs. */
 const Showcase = defineAsyncComponent(() => import('./ui/Showcase.vue'));
 
-type TabId = 'resumen' | 'dispositivo' | 'codigo' | 'facturas' | 'soporte' | 'casos' | 'aprobaciones' | 'dial' | 'agentes' | 'crear';
-type RouteId = TabId | 'muestrario';
+type TabId = 'overview' | 'devices' | 'code' | 'invoices' | 'support' | 'cases' | 'approvals' | 'dial' | 'agents' | 'create';
+type RouteId = TabId | 'showcase';
 
 interface Tab {
   id: TabId;
@@ -36,27 +36,25 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { id: 'resumen', label: 'Resumen', component: ResumenView },
-  { id: 'dispositivo', label: 'Dispositivos', component: DispositivoView },
-  { id: 'codigo', label: 'Código', component: CodigoView },
-  { id: 'facturas', label: 'Facturas', component: FacturasView },
-  { id: 'soporte', label: 'Soporte', component: SoporteView },
-  { id: 'casos', label: 'Casos', component: CasosView },
-  { id: 'aprobaciones', label: 'Aprobaciones', component: AprobacionesView },
-  { id: 'dial', label: 'El dial', component: DialView },
-  { id: 'agentes', label: 'Agentes', component: AgentesView },
-  { id: 'crear', label: 'Crear agente', component: CrearAgenteView },
+  { id: 'overview', label: 'Overview', component: OverviewView },
+  { id: 'devices', label: 'Devices', component: DevicesView },
+  { id: 'code', label: 'Code', component: CodeView },
+  { id: 'invoices', label: 'Invoices', component: InvoicesView },
+  { id: 'support', label: 'Support', component: SupportView },
+  { id: 'cases', label: 'Cases', component: CasesView },
+  { id: 'approvals', label: 'Approvals', component: ApprovalsView },
+  { id: 'dial', label: 'The dial', component: DialView },
+  { id: 'agents', label: 'Agents', component: AgentsView },
+  { id: 'create', label: 'Create agent', component: CreateAgentView },
 ];
 
-// ── Navegación con location.hash ────────────────────────
+// ── Navigation with location.hash ───────────────────────
 function parseHash(): { tab: RouteId; caseId: string | null } {
   const raw = location.hash.replace(/^#\/?/, '');
   const [first, ...rest] = raw.split('/');
-  if (first === 'muestrario') return { tab: 'muestrario', caseId: null };
-  // Enlaces antiguos a #flota llevan a la pestaña Dispositivos.
-  const head = first === 'flota' ? 'dispositivo' : first;
-  const tab = TABS.find((t) => t.id === head)?.id ?? 'resumen';
-  const caseId = tab === 'casos' && rest.length ? decodeURIComponent(rest.join('/')) : null;
+  if (first === 'showcase') return { tab: 'showcase', caseId: null };
+  const tab = TABS.find((t) => t.id === first)?.id ?? 'overview';
+  const caseId = tab === 'cases' && rest.length ? decodeURIComponent(rest.join('/')) : null;
   return { tab, caseId };
 }
 
@@ -66,12 +64,12 @@ const caseId = ref<string | null>(initial.caseId);
 const lastCaseId = ref<string | null>(initial.caseId);
 
 function hashFor(target: string): string {
-  if (target === 'casos' && lastCaseId.value) return `#casos/${encodeURIComponent(lastCaseId.value)}`;
+  if (target === 'cases' && lastCaseId.value) return `#cases/${encodeURIComponent(lastCaseId.value)}`;
   return `#${target}`;
 }
 
 watch([tab, caseId], ([currentTab, currentCase]) => {
-  const next = currentTab === 'casos' && currentCase ? `#casos/${encodeURIComponent(currentCase)}` : `#${currentTab}`;
+  const next = currentTab === 'cases' && currentCase ? `#cases/${encodeURIComponent(currentCase)}` : `#${currentTab}`;
   if (location.hash !== next) location.hash = next;
 });
 
@@ -91,7 +89,7 @@ function onOpenCase(event: Event) {
   const id = (event as CustomEvent<unknown>).detail;
   if (typeof id !== 'string' || !id) return;
   selectCase(id);
-  tab.value = 'casos';
+  tab.value = 'cases';
   window.scrollTo({ top: 0 });
 }
 
@@ -102,11 +100,11 @@ const tabItems = computed<TabItem[]>(() =>
   TABS.map((t) => ({
     id: t.id,
     label: t.label,
-    count: t.id === 'aprobaciones' && pendingCount.value > 0 ? pendingCount.value : undefined,
+    count: t.id === 'approvals' && pendingCount.value > 0 ? pendingCount.value : undefined,
   })),
 );
 
-// ── Anchura de la ventana ───────────────────────────────
+// ── Window width ────────────────────────────────────────
 function useMedia(query: string) {
   const list = window.matchMedia(query);
   const matches = ref(list.matches);
@@ -115,20 +113,20 @@ function useMedia(query: string) {
   onBeforeUnmount(() => list.removeEventListener('change', update));
   return matches;
 }
-/** Desde 1200px el director se acopla a la derecha; por debajo se superpone al contenido. */
+/** From 1200px the director docks on the right; below that it overlays the content. */
 const wide = useMedia('(min-width: 1200px)');
 const narrow = useMedia('(max-width: 639px)');
-/** Por debajo de 768px el selector de tema se queda en un solo botón para que la cabecera quepa. */
+/** Below 768px the theme selector collapses to a single button so the header fits. */
 const compactHeader = useMedia('(max-width: 767px)');
 
-// ── Director de demo ────────────────────────────────────
-const DIRECTOR_KEY = 'consola.director';
+// ── Demo director ───────────────────────────────────────
+const DIRECTOR_KEY = 'console.director';
 function readDirectorPref(): boolean {
   try {
     const stored = localStorage.getItem(DIRECTOR_KEY);
     if (stored !== null) return stored === '1';
   } catch {
-    /* almacenamiento no disponible */
+    /* storage not available */
   }
   return window.innerWidth >= 1280;
 }
@@ -137,32 +135,32 @@ watch(directorOpen, (open) => {
   try {
     localStorage.setItem(DIRECTOR_KEY, open ? '1' : '0');
   } catch {
-    /* almacenamiento no disponible */
+    /* storage not available */
   }
 });
 const directorDocked = computed(() => directorOpen.value && wide.value);
 
-/** Escenario al que llevar el foco cuando un estado vacío abre el director. */
-const directorFoco = ref<{ titulo: string; vez: number } | null>(null);
-function onAbrirDirector(event: Event) {
-  const escenario = (event as CustomEvent<unknown>).detail;
+/** Scenario to move focus to when an empty state opens the director. */
+const directorFocus = ref<{ title: string; seq: number } | null>(null);
+function onOpenDirector(event: Event) {
+  const scenario = (event as CustomEvent<unknown>).detail;
   directorOpen.value = true;
-  if (typeof escenario === 'string' && escenario) {
-    directorFoco.value = { titulo: escenario, vez: (directorFoco.value?.vez ?? 0) + 1 };
+  if (typeof scenario === 'string' && scenario) {
+    directorFocus.value = { title: scenario, seq: (directorFocus.value?.seq ?? 0) + 1 };
   }
 }
 
-/** Superpuesto (menos de 1200px), Escape pliega el director y devuelve el foco a su botón. */
+/** When overlaid (below 1200px), Escape collapses the director and returns focus to its button. */
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || !directorOpen.value || wide.value || event.defaultPrevented) return;
   directorOpen.value = false;
   document.getElementById('director-toggle')?.focus();
 }
 
-// ── Reinicio de la demo ─────────────────────────────────
+// ── Demo reset ──────────────────────────────────────────
 const resetState = ref<'idle' | 'confirm' | 'busy'>('idle');
 const flash = ref('');
-const flashFallo = ref(false);
+const flashFailed = ref(false);
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -182,11 +180,11 @@ async function onReset() {
   try {
     await api.reset();
     selectCase(null);
-    flashFallo.value = false;
-    flash.value = 'Demo reiniciada: estado, políticas y proyectos vuelven al punto de partida.';
+    flashFailed.value = false;
+    flash.value = 'Demo reset: state, policies and projects are back to the starting point.';
   } catch (err) {
-    flashFallo.value = true;
-    flash.value = `No se pudo reiniciar la demo: ${errorMessage(err)}`;
+    flashFailed.value = true;
+    flash.value = `The demo could not be reset: ${errorMessage(err)}`;
   } finally {
     resetState.value = 'idle';
     clearTimeout(flashTimer);
@@ -194,21 +192,21 @@ async function onReset() {
   }
 }
 
-const resetLabel = computed(() => (resetState.value === 'confirm' ? 'Confirmar reinicio' : 'Reiniciar demo'));
+const resetLabel = computed(() => (resetState.value === 'confirm' ? 'Confirm reset' : 'Reset demo'));
 
-// ── Modo de IA ──────────────────────────────────────────
+// ── AI mode ─────────────────────────────────────────────
 const aiMode = computed(() => {
   const s = live.status;
-  if (!s) return { variant: 'neutral' as const, text: 'Conectando…', title: 'Esperando al servidor' };
-  const title = `${s.providerLabel} · razonamiento: ${s.models.reasoning} · rápido: ${s.models.fast}`;
-  if (s.provider === 'mock') return { variant: 'neutral' as const, text: 'Simulado', title };
-  return { variant: 'outline' as const, text: `IA real · ${s.models.reasoning}`, title };
+  if (!s) return { variant: 'neutral' as const, text: 'Connecting…', title: 'Waiting for the server' };
+  const title = `${s.providerLabel} · reasoning: ${s.models.reasoning} · fast: ${s.models.fast}`;
+  if (s.provider === 'mock') return { variant: 'neutral' as const, text: 'Simulated', title };
+  return { variant: 'outline' as const, text: `Real AI · ${s.models.reasoning}`, title };
 });
 
 watch(
   pendingCount,
   (count) => {
-    document.title = count ? `(${count}) Consola de agentes` : 'Consola de agentes';
+    document.title = count ? `(${count}) Agent console` : 'Agent console';
   },
   { immediate: true },
 );
@@ -216,7 +214,7 @@ watch(
 onMounted(() => {
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('open-case', onOpenCase);
-  window.addEventListener('abrir-director', onAbrirDirector);
+  window.addEventListener('open-director', onOpenDirector);
   window.addEventListener('keydown', onKeydown);
   void loadPolicies();
   void loadAgents();
@@ -224,7 +222,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', onHashChange);
   window.removeEventListener('open-case', onOpenCase);
-  window.removeEventListener('abrir-director', onAbrirDirector);
+  window.removeEventListener('open-director', onOpenDirector);
   window.removeEventListener('keydown', onKeydown);
   clearTimeout(resetTimer);
   clearTimeout(flashTimer);
@@ -233,12 +231,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="app">
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#content">Skip to content</a>
 
     <header class="topbar">
-      <a class="brand" href="#resumen" aria-label="Consola de agentes · Demo">
+      <a class="brand" href="#overview" aria-label="Agent console · Demo">
         <span class="brand__mark" aria-hidden="true"></span>
-        <span class="brand__name">Consola de agentes</span>
+        <span class="brand__name">Agent console</span>
         <span class="brand__sep" aria-hidden="true">/</span>
         <span class="brand__env">Demo</span>
       </a>
@@ -248,7 +246,7 @@ onBeforeUnmount(() => {
           class="connection"
           role="status"
           :status="live.connected ? 'success' : 'danger'"
-          :label="live.connected ? 'En vivo' : 'Sin conexión'"
+          :label="live.connected ? 'Live' : 'Offline'"
           muted
         />
         <Badge class="ai-mode" :variant="aiMode.variant" :title="aiMode.title">{{ aiMode.text }}</Badge>
@@ -260,7 +258,7 @@ onBeforeUnmount(() => {
           aria-controls="director-panel"
           @click="directorOpen = !directorOpen"
         >
-          Director de demo
+          Demo director
         </Button>
         <Button
           class="reset"
@@ -277,14 +275,14 @@ onBeforeUnmount(() => {
     <div class="shell" :class="{ 'shell--docked': directorDocked }">
       <div class="tabs-bar">
         <div class="container">
-          <Tabs class="tabs-bar__tabs" :items="tabItems" :model-value="tab" :href-for="hashFor" aria-label="Secciones" />
+          <Tabs class="tabs-bar__tabs" :items="tabItems" :model-value="tab" :href-for="hashFor" aria-label="Sections" />
         </div>
       </div>
 
-      <main id="contenido" class="main" tabindex="-1">
+      <main id="content" class="main" tabindex="-1">
         <div class="container">
-          <Showcase v-if="tab === 'muestrario'" />
-          <CasosView v-else-if="tab === 'casos'" :case-id="caseId" @select="selectCase" />
+          <Showcase v-if="tab === 'showcase'" />
+          <CasesView v-else-if="tab === 'cases'" :case-id="caseId" @select="selectCase" />
           <component :is="currentTab.component" v-else :key="tab" />
         </div>
       </main>
@@ -295,12 +293,12 @@ onBeforeUnmount(() => {
       id="director-panel"
       class="panel"
       :class="directorDocked ? 'panel--docked' : 'panel--overlay'"
-      :foco="directorFoco"
+      :focus="directorFocus"
       @close="directorOpen = false"
     />
 
     <div v-if="flash" class="toast" role="status">
-      <StatusDot :status="flashFallo ? 'danger' : 'success'" :label="flash" />
+      <StatusDot :status="flashFailed ? 'danger' : 'success'" :label="flash" />
     </div>
   </div>
 </template>
@@ -329,7 +327,7 @@ onBeforeUnmount(() => {
   transform: none;
 }
 
-/* ── Cabecera ──────────────────────────────── */
+/* ── Header ────────────────────────────────── */
 .topbar {
   position: sticky;
   top: 0;
@@ -393,12 +391,12 @@ onBeforeUnmount(() => {
 .theme {
   margin-right: 8px;
 }
-/* Ancho de «Confirmar reinicio»: al cambiar el texto no se mueve el resto de la cabecera. */
+/* Width of “Confirm reset”: changing the text does not move the rest of the header. */
 .reset {
   min-width: 144px;
 }
 
-/* ── Pestañas y contenido ──────────────────── */
+/* ── Tabs and content ──────────────────────── */
 .shell {
   min-width: 0;
 }
@@ -406,7 +404,7 @@ onBeforeUnmount(() => {
   margin-right: 360px;
 }
 
-/* Contenido de 1200px más 32px de margen a cada lado. */
+/* 1200px of content plus a 32px margin on each side. */
 .container {
   width: 100%;
   max-width: 1264px;
@@ -463,7 +461,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* ── Aviso tras reiniciar ──────────────────── */
+/* ── Notice after reset ────────────────────── */
 .toast {
   position: fixed;
   z-index: 50;
@@ -480,13 +478,13 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
 }
 
-/* ── Anchos pequeños ───────────────────────── */
+/* ── Narrow widths ─────────────────────────── */
 @media (max-width: 899px) {
   .ai-mode {
     display: none;
   }
 }
-/* Por debajo de 768px: tema en un solo botón y conexión solo con el punto (el texto queda para lectores de pantalla). */
+/* Below 768px: theme as a single button and connection shown with the dot only (the text is kept for screen readers). */
 @media (max-width: 767px) {
   .connection {
     margin-right: 4px;
@@ -537,7 +535,7 @@ onBeforeUnmount(() => {
     width: calc(100vw - 16px);
   }
 }
-/* En los teléfonos más estrechos no cabe: se aplica el tema guardado o el del sistema. */
+/* It does not fit on the narrowest phones: the saved theme or the system one applies. */
 @media (max-width: 370px) {
   .theme {
     display: none;

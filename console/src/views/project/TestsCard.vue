@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Una tanda de tests, compacta: rótulo y rama, las dos cifras (pasan · fallan), el veredicto con
- * `StatusDot` y la salida plegada en un `CodeBlock`.
- * API: `label`, `sublabel` (rama), `run`. `digitos` se acepta por compatibilidad y no se usa.
- * `hideOutput` quita la salida plegable (el padre la pinta a lo ancho).
+ * A test run, compact: caption and branch, the two figures (passing · failing), the verdict with
+ * `StatusDot` and the output collapsed in a `CodeBlock`.
+ * API: `label`, `sublabel` (branch), `run`. `digits` is accepted for compatibility and not used.
+ * `hideOutput` removes the collapsible output (the parent renders it full width).
  */
 import { computed } from 'vue';
 import CodeBlock from '../../ui/CodeBlock.vue';
@@ -11,13 +11,13 @@ import StatusDot from '../../ui/StatusDot.vue';
 import type { Status } from '../../ui/types.ts';
 import type { TestRun } from './types.ts';
 
-const props = defineProps<{ label: string; sublabel: string; run: TestRun; digitos?: number; hideOutput?: boolean }>();
+const props = defineProps<{ label: string; sublabel: string; run: TestRun; digits?: number; hideOutput?: boolean }>();
 
 const verdict = computed<{ status: Status; label: string }>(() => {
   const { passed, failed } = props.run;
-  if (failed > 0) return { status: 'danger', label: failed === 1 ? '1 falla' : `${failed} fallan` };
-  if (passed > 0) return { status: 'success', label: 'Todos pasan' };
-  return { status: 'neutral', label: 'Sin tests' };
+  if (failed > 0) return { status: 'danger', label: failed === 1 ? '1 fails' : `${failed} fail` };
+  if (passed > 0) return { status: 'success', label: 'All pass' };
+  return { status: 'neutral', label: 'No tests' };
 });
 </script>
 
@@ -34,11 +34,11 @@ const verdict = computed<{ status: Status; label: string }>(() => {
     <p class="tests__counts">
       <span class="tests__count">
         <span class="tests__n">{{ run.passed }}</span>
-        <span class="tests__word">{{ run.passed === 1 ? 'pasa' : 'pasan' }}</span>
+        <span class="tests__word">{{ run.passed === 1 ? 'passes' : 'pass' }}</span>
       </span>
       <span class="tests__count" :class="{ 'tests__count--failed': run.failed > 0 }">
         <span class="tests__n">{{ run.failed }}</span>
-        <span class="tests__word">{{ run.failed === 1 ? 'falla' : 'fallan' }}</span>
+        <span class="tests__word">{{ run.failed === 1 ? 'fails' : 'fail' }}</span>
       </span>
     </p>
 
@@ -47,7 +47,7 @@ const verdict = computed<{ status: Status; label: string }>(() => {
         <svg class="tests__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
           <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        Ver salida
+        View output
       </summary>
       <CodeBlock class="tests__code" :code="run.output" wrap max-height="240px" />
     </details>

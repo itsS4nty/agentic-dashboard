@@ -1,21 +1,21 @@
 <script setup lang="ts">
 /**
- * Selector de tema: Sistema · Claro · Oscuro, con iconos (monitor, sol, luna).
- * Lee y cambia el tema con `useTheme()` (ui/theme.ts), la única fuente de verdad.
+ * Theme selector: System · Light · Dark, with icons (monitor, sun, moon).
+ * Reads and changes the theme with `useTheme()` (ui/theme.ts), the single source of truth.
  *
- * - Por defecto: control segmentado de 3 iconos con el lenguaje de `SegmentedControl` sm, accesible
- *   como `radiogroup` (Tab entra en la opción elegida; flechas, Inicio y Fin eligen). Cada opción
- *   tiene su nombre accesible y `title` "Tema: …".
- * - `labels`: muestra también el texto junto al icono.
- * - `compact`: un solo botón de 28px con el icono del tema elegido que pasa al siguiente al
- *   pulsarlo, para cabeceras sin sitio (móvil).
+ * - Default: a 3-icon segmented control in the style of `SegmentedControl` sm, accessible as a
+ *   `radiogroup` (Tab enters the chosen option; arrows, Home and End choose). Each option has its
+ *   accessible name and `title` "Theme: …".
+ * - `labels`: also shows the text next to the icon.
+ * - `compact`: a single 28px button with the icon of the chosen theme that moves to the next one
+ *   when pressed, for headers with no room (mobile).
  */
 import { computed, nextTick, ref } from 'vue';
 import { THEME_LABEL, THEMES, useTheme, type Theme } from './theme.ts';
 
 withDefaults(defineProps<{ labels?: boolean; compact?: boolean }>(), { labels: false, compact: false });
 
-/** Iconos de 16×16 con trazo `currentColor`. */
+/** 16×16 icons stroked with `currentColor`. */
 const ICON_PATH: Record<Theme, string> = {
   system:
     'M3.25 2.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5V4a1.5 1.5 0 0 1 1.5-1.5ZM8 11v2.5M5.5 13.5h5',
@@ -30,7 +30,7 @@ const root = ref<HTMLElement | null>(null);
 const next = computed<Theme>(() => THEMES[(THEMES.indexOf(theme.value) + 1) % THEMES.length]);
 
 function titleFor(option: Theme): string {
-  return `Tema: ${THEME_LABEL[option]}`;
+  return `Theme: ${THEME_LABEL[option]}`;
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {
@@ -72,7 +72,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
     type="button"
     class="theme-toggle"
     :aria-label="titleFor(theme)"
-    :title="`${titleFor(theme)} · cambiar a ${THEME_LABEL[next]}`"
+    :title="`${titleFor(theme)} · switch to ${THEME_LABEL[next]}`"
     @click="setTheme(next)"
   >
     <svg
@@ -98,7 +98,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
     class="theme-switcher"
     :class="{ 'theme-switcher--labels': labels }"
     role="radiogroup"
-    aria-label="Tema"
+    aria-label="Theme"
   >
     <button
       v-for="(option, index) in THEMES"
@@ -139,7 +139,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   flex: none;
 }
 
-/* ── Segmentado (por defecto) ──────────────── */
+/* ── Segmented (default) ──────────────── */
 .theme-switcher {
   display: inline-flex;
   flex: none;
@@ -183,7 +183,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   padding: 0 8px 0 7px;
 }
 
-/* Sin `labels`, el texto sigue siendo el nombre accesible de cada opción. */
+/* Without `labels`, the text is still the accessible name of each option. */
 .theme-switcher:not(.theme-switcher--labels) .theme-switcher__label {
   position: absolute;
   width: 1px;
@@ -208,7 +208,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   outline-offset: 0;
 }
 
-/* ── Compacto: un botón que rota el tema ───── */
+/* ── Compact: one button that cycles the theme ───── */
 .theme-toggle {
   appearance: none;
   display: inline-flex;

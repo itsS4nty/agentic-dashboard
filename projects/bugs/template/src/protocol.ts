@@ -1,9 +1,9 @@
 /**
- * Protocolo con el lector de tarjetas.
+ * Protocol with the card reader.
  *
- * `SimulatedDevice` imita un lector real: contesta tras una latencia, deniega los
- * importes por encima de un límite y puede quedarse sin contestar, que es lo que pasa
- * en tienda cuando se corta la conexión con el banco a mitad de un cobro.
+ * `SimulatedDevice` mimics a real reader: it answers after a latency, declines amounts
+ * above a limit and can fail to answer at all, which is what happens in a shop when the
+ * connection to the bank drops halfway through a payment.
  */
 
 export interface AuthorizationRequest {
@@ -18,21 +18,21 @@ export interface AuthorizationResponse {
 }
 
 export interface PaymentDevice {
-  /** Pide autorización al banco a través del lector. */
+  /** Asks the bank for authorisation through the reader. */
   authorize(request: AuthorizationRequest): Promise<AuthorizationResponse>;
-  /** Anula en el lector una operación que ya no se va a esperar. */
+  /** Cancels on the reader an operation that will no longer be waited for. */
   cancel(transactionId: string): void;
 }
 
 export interface SimulatedDeviceOptions {
-  /** Latencia de cada autorización, en milisegundos. */
+  /** Latency of each authorisation, in milliseconds. */
   latencyMs?: number;
-  /** Importes por encima de este límite se deniegan. */
+  /** Amounts above this limit are declined. */
   declineAboveCents?: number;
 }
 
 export class SimulatedDevice implements PaymentDevice {
-  /** Operaciones anuladas, en orden. */
+  /** Cancelled operations, in order. */
   readonly cancelled: string[] = [];
 
   private readonly latencyMs: number;
@@ -45,7 +45,7 @@ export class SimulatedDevice implements PaymentDevice {
     this.declineAboveCents = options.declineAboveCents ?? 50_000;
   }
 
-  /** Las próximas `count` autorizaciones no recibirán respuesta. */
+  /** The next `count` authorisations will get no response. */
   hangNext(count = 1): void {
     this.hangs += count;
   }
@@ -60,7 +60,7 @@ export class SimulatedDevice implements PaymentDevice {
       const timer = setTimeout(() => {
         this.inFlight.delete(request.transactionId);
         if (request.amountCents > this.declineAboveCents) {
-          resolve({ approved: false, reason: 'Importe superior al límite autorizado' });
+          resolve({ approved: false, reason: 'Amount above the authorised limit' });
         } else {
           resolve({ approved: true, authCode: authCodeFor(request.transactionId) });
         }

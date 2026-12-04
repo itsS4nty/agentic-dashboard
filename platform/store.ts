@@ -1,6 +1,6 @@
 /**
- * Store en memoria con persistencia opcional a un JSON (escritura diferida).
- * Sin `filePath` no toca disco (modo `inMemory`).
+ * In-memory store with optional persistence to a JSON file (deferred writes).
+ * Without `filePath` it never touches the disk (`inMemory` mode).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
@@ -10,13 +10,13 @@ import { errorMessage, nowIso } from './util.ts';
 
 interface PersistedState {
   savedAt: string;
-  /** Colecciones como listas para conservar el orden de inserción. */
+  /** Collections as lists to preserve insertion order. */
   collections: Record<string, { id: string }[]>;
   values: Record<string, unknown>;
 }
 
 export interface StoreOptions {
-  /** Ruta de `state.json`. Si falta, el store vive solo en memoria. */
+  /** Path to `state.json`. If missing, the store lives in memory only. */
   filePath?: string;
   saveDelayMs?: number;
 }
@@ -48,7 +48,7 @@ export function createStore({ filePath, saveDelayMs = 300 }: StoreOptions = {}):
       }
       for (const [key, value] of Object.entries(state.values ?? {})) values.set(key, value);
     } catch (err) {
-      console.warn(`[store] No se ha podido restaurar ${path}; se empieza vacío. ${errorMessage(err)}`);
+      console.warn(`[store] Could not restore ${path}; starting empty. ${errorMessage(err)}`);
     }
   }
 
@@ -82,7 +82,7 @@ export function createStore({ filePath, saveDelayMs = 300 }: StoreOptions = {}):
       await writeFile(tmp, json, 'utf8');
       await rename(tmp, target);
     })()
-      .catch((err) => console.error(`[store] Error al guardar el estado: ${errorMessage(err)}`))
+      .catch((err) => console.error(`[store] Error while saving the state: ${errorMessage(err)}`))
       .finally(() => {
         writing = null;
       });

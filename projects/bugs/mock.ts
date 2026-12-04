@@ -1,26 +1,26 @@
 /**
- * Guion del modo simulado para el agente `bugs`.
+ * Simulated-mode script for the `bugs` agent.
  *
- * Cada turno decide el siguiente paso a partir del resultado REAL de la herramienta
- * anterior: busca, lee, reproduce con tests, construye el arreglo a partir del fichero
- * leído, lo verifica en la rama y abre el PR. Ahí termina: el PR lo fusiona una persona a mano
- * en GitHub. Si la política no deja ejecutar algo, se detiene y lo explica; nunca intenta rodearla.
+ * Each turn decides the next step from the REAL result of the previous tool: it searches,
+ * reads, reproduces with tests, builds the fix from the file it read, verifies it on the branch
+ * and opens the PR. It ends there: a person merges the PR by hand on GitHub. If the policy does
+ * not allow something to run, it stops and explains; it never tries to get around it.
  */
 import type { MockContext, MockScript, MockToolResult, MockTurn } from '../../platform/contracts.ts';
 import { bumpPatch, clip, COMPONENT, getState } from './state.ts';
 
 const TARGET_FILE = 'src/terminal.ts';
-const FIX_BRANCH = 'fix/terminal-libera-tras-timeout';
-const PR_TITLE = 'Liberar el terminal tras un timeout de cobro';
-const FAILING_SYMPTOM = 'Terminal ocupado';
+const FIX_BRANCH = 'fix/release-terminal-after-timeout';
+const PR_TITLE = 'Release the terminal after a payment timeout';
+const FAILING_SYMPTOM = 'Terminal busy';
 
 const COMMIT_MESSAGE = [
-  'fix(terminal): liberar el terminal tras un timeout de cobro',
+  'fix(terminal): release the terminal after a payment timeout',
   '',
-  'En PaymentTerminal.charge, la rama de timeout anulaba la operación en el',
-  'lector pero no volvía a idle ni limpiaba la transacción pendiente. El',
-  'siguiente cobro fallaba con "Terminal ocupado" y el datáfono quedaba',
-  'bloqueado hasta reiniciarlo.',
+  'In PaymentTerminal.charge, the timeout branch cancelled the operation on',
+  'the reader but did not go back to idle or clear the pending transaction.',
+  'The next payment failed with "Terminal busy" and the payment terminal',
+  'stayed locked until it was restarted.',
 ].join('\n');
 
 interface TestData {
@@ -32,8 +32,8 @@ interface TestData {
 }
 
 /**
- * Arreglo mínimo y determinista: añade `this.finish();` justo antes del `return` de la
- * rama de timeout. Devuelve null si el código no tiene esa forma o ya está corregido.
+ * Minimal, deterministic fix: adds `this.finish();` right before the `return` of the
+ * timeout branch. Returns null if the code does not have that shape or is already fixed.
  */
 export function buildTimeoutFix(original: string): string | null {
   const timeoutReturn = /^([ \t]*)return \{ status: 'timeout'/m.exec(original);
@@ -54,7 +54,7 @@ function testsOn(ctx: MockContext, branch: string): TestData | undefined {
 }
 
 function countLine(run: TestData): string {
-  return `${run.passed} ${run.passed === 1 ? 'pasa' : 'pasan'} y ${run.failed} ${run.failed === 1 ? 'falla' : 'fallan'}`;
+  return `${run.passed} passed and ${run.failed} failed`;
 }
 
 function nextVersion(ctx: MockContext): string {
@@ -65,43 +65,43 @@ function prDescription(ctx: MockContext, before: TestData, after: TestData, bran
   const reported = String(ctx.caseRecord.data.softwareVersion ?? getState(ctx.platform).version);
   const failing = before.failures?.[0];
   return [
-    '## Diagnóstico',
-    `Los datáfonos con ${COMPONENT} ${reported} se quedan bloqueados después de un cobro que agota el tiempo de ` +
-      'espera del lector: cualquier cobro posterior responde "Terminal ocupado" hasta que se reinicia el equipo.',
+    '## Diagnosis',
+    `Payment terminals running ${COMPONENT} ${reported} stay locked after a payment in which the card reader ` +
+      'times out: any later payment answers "Terminal busy" until the device is restarted.',
     '',
-    '## Causa raíz',
-    'En `PaymentTerminal.charge` (`src/terminal.ts`), cuando el lector no contesta dentro de `timeoutMs`, la rama ' +
-      "de timeout anula la operación con `device.cancel()` y devuelve `status: 'timeout'`, pero no llama a " +
-      '`finish()`. El estado se queda en `processing` y `pendingTransaction` conserva la operación anulada, así que ' +
-      'el siguiente `charge()` lanza `TerminalBusyError`. Las salidas de éxito, denegación y error sí pasan por `finish()`.',
+    '## Root cause',
+    'In `PaymentTerminal.charge` (`src/terminal.ts`), when the reader does not answer within `timeoutMs`, the ' +
+      "timeout branch cancels the operation with `device.cancel()` and returns `status: 'timeout'`, but does not call " +
+      '`finish()`. The state stays in `processing` and `pendingTransaction` keeps the cancelled operation, so ' +
+      'the next `charge()` throws `TerminalBusyError`. The success, decline and error exits do go through `finish()`.',
     '',
-    'Encaja con lo observado en los dispositivos: afecta a todas las tiendas con la misma versión, aparece justo después de un ' +
-      'timeout de cobro y el reinicio lo alivia porque arranca un terminal nuevo en `idle`.',
+    'It matches what is seen on the devices: it affects every shop on the same version, appears right after a ' +
+      'payment timeout, and a restart relieves it because it starts a new terminal in `idle`.',
     '',
-    '## Arreglo',
-    'Una línea: llamar a `finish()` en la rama de timeout antes de devolver el resultado. No cambia nada más.',
+    '## Fix',
+    'One line: call `finish()` in the timeout branch before returning the result. Nothing else changes.',
     '',
     '## Tests',
-    `- Antes, en \`main\`: ${countLine(before)}${failing ? ` («${failing}»)` : ''}.`,
-    `- Después, en \`${branch}\`: ${countLine(after)}.`,
+    `- Before, on \`main\`: ${countLine(before)}${failing ? ` ("${failing}")` : ''}.`,
+    `- After, on \`${branch}\`: ${countLine(after)}.`,
     '',
-    '## Riesgo y despliegue',
-    `Bajo: el cambio solo afecta a la rama de timeout. Al fusionar se publica ${COMPONENT} ${nextVersion(ctx)} ` +
-      'y se despliega en los datáfonos. La fusión la hace una persona a mano en GitHub tras revisar el PR.',
+    '## Risk and rollout',
+    `Low: the change only affects the timeout branch. Merging releases ${COMPONENT} ${nextVersion(ctx)} ` +
+      'and rolls it out to the payment terminals. A person merges it by hand on GitHub after reviewing the PR.',
   ].join('\n');
 }
 
 function stoppedReport(result: MockToolResult): string {
   switch (result.decision) {
     case 'approve':
-      return `La acción ${result.name} ha quedado pendiente de aprobación humana y todavía no se ha ejecutado. Me detengo aquí; cuando se decida se podrá seguir con el siguiente paso.`;
+      return `The action ${result.name} is pending human approval and has not been executed yet. I am stopping here; once it is decided, the next step can go ahead.`;
     case 'shadow':
-      return `El dial tiene ${result.name} en modo sombra: la acción se ha registrado pero no se ha ejecutado. Me detengo aquí sin intentar rodearlo.`;
+      return `The dial has ${result.name} in shadow mode: the action has been recorded but not executed. I am stopping here without trying to get around it.`;
     case 'deny':
     case 'escalate':
-      return `La política ha bloqueado ${result.name}: ${result.content}\nRespeto la decisión y dejo el caso para una persona.`;
+      return `The policy has blocked ${result.name}: ${result.content}\nI respect the decision and leave the case to a person.`;
     default:
-      return `La herramienta ${result.name} ha fallado:\n${clip(result.content, 600)}\nMe detengo y dejo el caso para revisión.`;
+      return `The tool ${result.name} has failed:\n${clip(result.content, 600)}\nI am stopping and leaving the case for review.`;
   }
 }
 
@@ -109,46 +109,46 @@ function notReproducedReport(ctx: MockContext, tests: TestData): string {
   const repoVersion = getState(ctx.platform).version;
   const reported = ctx.caseRecord.data.softwareVersion ? String(ctx.caseRecord.data.softwareVersion) : undefined;
   return [
-    `Diagnóstico: no encuentro en ${COMPONENT} un bug que explique los bloqueos.`,
+    `Diagnosis: I cannot find a bug in ${COMPONENT} that explains the locks.`,
     '',
-    'Comprobado:',
-    `- En main (versión ${repoVersion}) pasan los ${tests.passed} tests, incluido el de recuperación tras un timeout de cobro.`,
-    '- La rama de timeout de PaymentTerminal.charge ya devuelve el terminal a idle.',
+    'Checked:',
+    `- On main (version ${repoVersion}) all ${tests.passed} tests pass, including the one for recovery after a payment timeout.`,
+    '- The timeout branch of PaymentTerminal.charge already returns the terminal to idle.',
     ...(reported && reported !== repoVersion
-      ? [`- La evidencia habla de la versión ${reported}, pero el código actual es la ${repoVersion}.`]
+      ? [`- The evidence refers to version ${reported}, but the current code is ${repoVersion}.`]
       : []),
     '',
-    'Conclusión: no parece nuestro código. Si los datáfonos siguen bloqueándose, lo probable es que no ejecuten la ' +
-      'última versión o que la causa esté fuera (red de la tienda, lector o despliegue). No he creado ramas ni PRs.',
+    'Conclusion: it does not look like our code. If the payment terminals keep locking, they are probably not running the ' +
+      'latest version or the cause lies elsewhere (shop network, card reader or rollout). I have not created branches or PRs.',
     '',
-    'Pendiente: que operaciones de dispositivos verifique la versión desplegada en los datáfonos afectados.',
+    'Outstanding: device operations should verify the version deployed on the affected payment terminals.',
   ].join('\n');
 }
 
 function finalReport(ctx: MockContext, open: MockToolResult): string {
   const pr = open.data as { id: string; branch: string; version?: string; github?: { number: number; url: string } } | undefined;
-  const prId = pr?.id ?? 'el PR';
+  const prId = pr?.id ?? 'the PR';
   const branch = pr?.branch ?? FIX_BRANCH;
   const before = testsOn(ctx, 'main');
   const after = testsOn(ctx, branch);
   const version = pr?.version ?? nextVersion(ctx);
-  const where = pr?.github ? `en GitHub (#${pr.github.number}, ${pr.github.url})` : 'en la consola';
+  const where = pr?.github ? `on GitHub (#${pr.github.number}, ${pr.github.url})` : 'in the console';
 
   return [
-    `Diagnóstico: bug confirmado en ${COMPONENT}.`,
+    `Diagnosis: bug confirmed in ${COMPONENT}.`,
     '',
-    'Causa raíz: en PaymentTerminal.charge (src/terminal.ts), la rama de timeout anula la operación en el lector ' +
-      'pero no llama a finish(). El terminal se queda en "processing" con la transacción pendiente y el siguiente ' +
-      'cobro falla con "Terminal ocupado": es el datáfono bloqueado que ve dispositivo. Reiniciar arranca un terminal ' +
-      'nuevo en idle, por eso lo alivia solo hasta el siguiente timeout.',
+    'Root cause: in PaymentTerminal.charge (src/terminal.ts), the timeout branch cancels the operation on the reader ' +
+      'but does not call finish(). The terminal stays in "processing" with the transaction pending and the next ' +
+      'payment fails with "Terminal busy": that is the locked payment terminal Devices sees. A restart starts a new ' +
+      'terminal in idle, which is why it only helps until the next timeout.',
     '',
-    'Hecho:',
-    before ? `- Reproducido en main: ${countLine(before)}.` : '- Reproducido en main con los tests.',
-    `- Arreglo de una línea en la rama ${branch}: llamar a finish() también en la rama de timeout.`,
-    after ? `- ${prId} abierto ${where} con los tests en verde: ${countLine(after)}.` : `- ${prId} abierto ${where}.`,
+    'Done:',
+    before ? `- Reproduced on main: ${countLine(before)}.` : '- Reproduced on main with the tests.',
+    `- One-line fix on branch ${branch}: call finish() in the timeout branch too.`,
+    after ? `- ${prId} opened ${where} with green tests: ${countLine(after)}.` : `- ${prId} opened ${where}.`,
     '',
-    `Pendiente: una persona revisa ${prId} y lo fusiona a mano en GitHub; yo no lo fusiono. Al fusionarlo se publica ` +
-      `${COMPONENT} ${version} y se despliega en los datáfonos. Después, comprobar en tienda que no vuelven los bloqueos.`,
+    `Outstanding: a person reviews ${prId} and merges it by hand on GitHub; I do not merge it. Merging it releases ` +
+      `${COMPONENT} ${version} and rolls it out to the payment terminals. Afterwards, check in the shops that the locks do not return.`,
   ].join('\n');
 }
 
@@ -157,7 +157,7 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
 
   if (!last) {
     return {
-      text: 'La evidencia apunta a lo que pasa tras un timeout de cobro. Empiezo localizando en el código dónde se gestiona el timeout.',
+      text: 'The evidence points to what happens after a payment timeout. I will start by finding where the code handles the timeout.',
       toolCalls: [{ name: 'bugs_search_code', input: { query: 'timeout' } }],
     };
   }
@@ -169,7 +169,7 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
       const matches = (last.data as { matches?: { path: string }[] } | undefined)?.matches ?? [];
       const inTarget = matches.filter((m) => m.path === TARGET_FILE).length;
       return {
-        text: `La búsqueda de «timeout» da ${matches.length} coincidencias y ${inTarget} están en ${TARGET_FILE}, donde vive la máquina de estados del cobro. Leo el fichero completo antes de sacar conclusiones.`,
+        text: `Searching for "timeout" gives ${matches.length} matches and ${inTarget} are in ${TARGET_FILE}, where the payment state machine lives. I will read the whole file before drawing conclusions.`,
         toolCalls: [{ name: 'bugs_read_file', input: { path: TARGET_FILE } }],
       };
     }
@@ -177,8 +177,8 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
     case 'bugs_read_file': {
       const content = (last.data as { content?: string } | undefined)?.content ?? '';
       const text = buildTimeoutFix(content)
-        ? 'En la rama `if (response === TIMEOUT)` se anula la operación en el lector y se devuelve `timeout`, pero no se llama a `finish()` como en las demás salidas. Antes de tocar nada, ejecuto los tests en main para reproducirlo.'
-        : 'La rama de timeout parece devolver el terminal a idle. Ejecuto los tests en main para confirmarlo con evidencia.';
+        ? 'The `if (response === TIMEOUT)` branch cancels the operation on the reader and returns `timeout`, but does not call `finish()` as the other exits do. Before touching anything, I will run the tests on main to reproduce it.'
+        : 'The timeout branch seems to return the terminal to idle. I will run the tests on main to confirm it with evidence.';
       return { text, toolCalls: [{ name: 'bugs_run_tests', input: {} }] };
     }
 
@@ -193,13 +193,13 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
         const fixed = original ? buildTimeoutFix(original) : null;
         if (!fixed) {
           return {
-            text: `En main ${countLine(tests)}, pero el código no tiene la forma que esperaba y no puedo construir un arreglo mínimo con garantías. Dejo el caso para revisión de una persona.`,
+            text: `On main ${countLine(tests)}, but the code does not have the shape I expected and I cannot build a reliable minimal fix. I am leaving the case for a person to review.`,
           };
         }
         const failing = tests.failures?.[0];
-        const symptom = tests.output?.includes(FAILING_SYMPTOM) ? ` con "TerminalBusyError: ${FAILING_SYMPTOM}"` : '';
+        const symptom = tests.output?.includes(FAILING_SYMPTOM) ? ` with "TerminalBusyError: ${FAILING_SYMPTOM}"` : '';
         return {
-          text: `Reproducido en main: ${countLine(tests)}.${failing ? ` Falla «${failing}»${symptom}, que es exactamente el bloqueo que ve dispositivo.` : ''} Propongo el arreglo mínimo: llamar a finish() también en la rama de timeout.`,
+          text: `Reproduced on main: ${countLine(tests)}.${failing ? ` "${failing}" fails${symptom}, which is exactly the lock Devices sees.` : ''} I propose the minimal fix: call finish() in the timeout branch too.`,
           toolCalls: [
             {
               name: 'bugs_propose_fix',
@@ -211,12 +211,12 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
 
       if (tests.failed > 0) {
         return {
-          text: `Con el arreglo, en ${branch} ${countLine(tests)}. No abro el PR con tests en rojo; dejo el caso para revisión.`,
+          text: `With the fix, on ${branch} ${countLine(tests)}. I will not open the PR with failing tests; I am leaving the case for review.`,
         };
       }
       const before = testsOn(ctx, 'main') ?? { passed: 0, failed: 0 };
       return {
-        text: `Tests en verde en ${branch}: ${countLine(tests)}. Abro el PR con el diagnóstico.`,
+        text: `Tests green on ${branch}: ${countLine(tests)}. Opening the PR with the diagnosis.`,
         toolCalls: [
           { name: 'bugs_open_pr', input: { branch, title: PR_TITLE, description: prDescription(ctx, before, tests, branch) } },
         ],
@@ -226,16 +226,16 @@ export const bugsMock: MockScript = (ctx): MockTurn => {
     case 'bugs_propose_fix': {
       const branch = (last.data as { branch?: string } | undefined)?.branch ?? FIX_BRANCH;
       return {
-        text: `Cambio guardado en la rama ${branch}. Ejecuto los tests en la rama antes de abrir el PR.`,
+        text: `Change saved on branch ${branch}. I will run the tests on the branch before opening the PR.`,
         toolCalls: [{ name: 'bugs_run_tests', input: { branch } }],
       };
     }
 
-    // Abrir el PR es el último paso: la fusión la hace una persona a mano en GitHub.
+    // Opening the PR is the last step: a person does the merge by hand on GitHub.
     case 'bugs_open_pr':
       return { text: finalReport(ctx, last) };
 
     default:
-      return { text: 'He terminado la investigación sin un siguiente paso claro. Dejo el caso para revisión.' };
+      return { text: 'I have finished the investigation without a clear next step. I am leaving the case for review.' };
   }
 };

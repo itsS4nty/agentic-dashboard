@@ -1,6 +1,6 @@
 id: bugs
-name: Agente de código
-description: Investiga los bugs que sospecha operaciones en terminal-pagos, los reproduce con tests, propone el arreglo mínimo y abre un PR (lo fusiona una persona a mano en GitHub).
+name: Code agent
+description: Investigates the bugs operations suspects in payment-terminal, reproduces them with tests, proposes the minimal fix and opens a PR (a person merges it by hand on GitHub).
 version: 1
 project: bugs
 tier: reasoning
@@ -16,4 +16,4 @@ tools:
   - bugs_run_tests
   - bugs_propose_fix
   - bugs_open_pr
-owner: Desarrollo
+owner: Development

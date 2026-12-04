@@ -1,4 +1,4 @@
-/** Notificaciones para personas (avisos de ejecución, escalados…). */
+/** Notifications for people (execution notices, escalations…). */
 import type { Notification, NotificationService, PlatformApi } from './contracts.ts';
 import { newId, nowIso } from './util.ts';
 
@@ -12,7 +12,7 @@ export function createNotificationService(platform: PlatformApi): NotificationSe
       platform.events.emit({ type: 'notification', notification });
       return notification;
     },
-    /** Más recientes primero. */
+    /** Newest first. */
     list() {
       return platform.store.list<Notification>(COLLECTION).reverse();
     },

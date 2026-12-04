@@ -1,7 +1,7 @@
 /**
- * Proveedor Claude en Amazon Bedrock (cliente Mantle, API de Messages).
- * Mismos parámetros que la Claude API pero SIN betas ni fallbacks (no existen en Bedrock).
- * Credenciales: cadena estándar de AWS.
+ * Claude on Amazon Bedrock provider (Mantle client, Messages API).
+ * Same parameters as the Claude API but WITHOUT betas or fallbacks (they do not exist on Bedrock).
+ * Credentials: the standard AWS chain.
  */
 import { AnthropicBedrockMantle } from '@anthropic-ai/bedrock-sdk';
 import type { LlmClient, LlmRequest, LlmResponse, ModelTier } from '../contracts.ts';
@@ -18,7 +18,7 @@ export function createBedrockClient(models: ModelsConfig): LlmClient {
     label: `Amazon Bedrock · ${modelFor('reasoning')}`,
     modelFor,
     registerMock() {
-      // Los guiones solo se usan en modo simulado.
+      // Scripts are only used in simulated mode.
     },
 
     async complete(request: LlmRequest): Promise<LlmResponse> {
@@ -40,7 +40,7 @@ export function createBedrockClient(models: ModelsConfig): LlmClient {
         });
         return toLlmResponse(message, models, request.tier, startedAt);
       } catch (err) {
-        throw explainApiError(err, `Amazon Bedrock (${awsRegion ?? 'sin región'})`);
+        throw explainApiError(err, `Amazon Bedrock (${awsRegion ?? 'no region'})`);
       }
     },
   };

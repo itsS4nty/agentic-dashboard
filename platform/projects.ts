@@ -1,4 +1,4 @@
-/** Registro de proyectos: cada módulo aporta herramientas, reglas, predicados, guiones y escenarios. */
+/** Project registry: each module contributes tools, rules, predicates, scripts and scenarios. */
 import type { PlatformApi, ProjectModule, ProjectRegistry } from './contracts.ts';
 
 export function createProjectRegistry(platform: PlatformApi): ProjectRegistry {
@@ -6,7 +6,7 @@ export function createProjectRegistry(platform: PlatformApi): ProjectRegistry {
 
   const registry: ProjectRegistry = {
     async register(project) {
-      if (modules.some((m) => m.id === project.id)) throw new Error(`El proyecto ${project.id} ya está registrado.`);
+      if (modules.some((m) => m.id === project.id)) throw new Error(`Project ${project.id} is already registered.`);
       for (const tool of project.tools) platform.tools.register(tool);
       for (const rule of project.rules) platform.rules.register(rule);
       for (const [name, predicate] of Object.entries(project.predicates ?? {})) platform.policy.registerPredicate(name, predicate);
@@ -16,7 +16,7 @@ export function createProjectRegistry(platform: PlatformApi): ProjectRegistry {
         try {
           await project.init(platform);
         } catch (err) {
-          console.error(`[proyectos] Error al iniciar ${project.id}:`, err);
+          console.error(`[projects] Error while starting ${project.id}:`, err);
         }
       }
     },
@@ -29,7 +29,7 @@ export function createProjectRegistry(platform: PlatformApi): ProjectRegistry {
 
     async runScenario(id) {
       const scenario = registry.scenarios().find((s) => s.id === id);
-      if (!scenario) throw new Error(`Escenario desconocido: ${id}`);
+      if (!scenario) throw new Error(`Unknown scenario: ${id}`);
       return scenario.run(platform);
     },
 

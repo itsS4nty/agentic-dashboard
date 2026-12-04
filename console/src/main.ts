@@ -6,7 +6,7 @@ import './styles.css';
 import { startLive } from './live.ts';
 import { applySavedTheme } from './ui/theme.ts';
 
-// Antes de montar: la consola se pinta ya con el tema guardado, sin parpadeo.
+// Before mounting: the console is already painted with the saved theme, no flicker.
 applySavedTheme();
 startLive();
 createApp(App).mount('#app');

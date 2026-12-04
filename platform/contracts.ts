@@ -1,21 +1,21 @@
 /**
- * Contratos compartidos de la plataforma.
+ * Shared platform contracts.
  *
- * Fuente de verdad para TODOS los módulos (plataforma, servidor, proyectos y consola).
- * Solo tipos y constantes pequeñas: aquí no vive lógica.
- * Si un módulo necesita algo que no está aquí, se añade aquí primero.
+ * Source of truth for ALL modules (platform, server, projects and console).
+ * Only types and small constants: no logic lives here.
+ * If a module needs something that is not here, it is added here first.
  */
 import type Anthropic from '@anthropic-ai/sdk';
 
 // ─────────────────────────────────────────────────────────────
-// Autonomía y políticas
+// Autonomy and policies
 // ─────────────────────────────────────────────────────────────
 
-/** Escalera de autonomía, de menos a más. El dial mueve este valor. */
+/** Autonomy ladder, from least to most. The dial moves this value. */
 export type AutonomyLevel = 'shadow' | 'approve' | 'notify' | 'auto';
 export const AUTONOMY_ORDER: readonly AutonomyLevel[] = ['shadow', 'approve', 'notify', 'auto'];
 
-/** Resultado de evaluar la política para una acción concreta. */
+/** Result of evaluating the policy for a specific action. */
 export type PolicyDecision = AutonomyLevel | 'deny' | 'escalate';
 
 export type RiskClass =
@@ -26,7 +26,7 @@ export type RiskClass =
   | 'physical'
   | 'code';
 
-/** Ámbito jerárquico: cliente → tienda → dispositivo. */
+/** Hierarchical scope: customer → shop → device. */
 export interface Scope {
   clientId?: string;
   siteId?: string;
@@ -34,21 +34,21 @@ export interface Scope {
 }
 
 export interface PolicyCondition {
-  /** Nombres de predicados registrados. Se exige que se cumplan TODOS. */
+  /** Names of registered predicates. ALL of them must hold. */
   when: string[];
   /**
-   * `deny` y `escalate` bloquean siempre.
-   * Un nivel de autonomía solo puede BAJAR el techo, nunca subirlo.
+   * `deny` and `escalate` always block.
+   * An autonomy level can only LOWER the ceiling, never raise it.
    */
   decision: PolicyDecision;
-  /** Frase legible para trazas y consola: "Hay un cobro en curso". */
+  /** Readable phrase for traces and console: "A payment is in progress". */
   label: string;
 }
 
 export interface ActionPolicy {
-  /** Nombre exacto de la herramienta. */
+  /** Exact tool name. */
   action: string;
-  /** Techo de autonomía por defecto. Es lo que mueve el dial. */
+  /** Default autonomy ceiling. This is what the dial moves. */
   level: AutonomyLevel;
   conditions?: PolicyCondition[];
 }
@@ -68,12 +68,12 @@ export interface PolicyEvaluation {
   action: string;
   scope: Scope;
   decision: PolicyDecision;
-  /** Techo resuelto por cascada: defecto → cliente → tienda. */
+  /** Ceiling resolved by cascade: default → customer → shop. */
   ceiling: AutonomyLevel;
   ceilingSource: 'default' | 'client' | 'site' | 'unconfigured';
-  /** `label` de la condición que ha decidido, si alguna. */
+  /** `label` of the condition that decided, if any. */
   matchedCondition?: string;
-  /** Explicación en español para la traza. */
+  /** Explanation in English for the trace. */
   reason: string;
 }
 
@@ -87,14 +87,14 @@ export interface PredicateArgs {
 export type PolicyPredicate = (args: PredicateArgs) => boolean | Promise<boolean>;
 
 // ─────────────────────────────────────────────────────────────
-// Directorio de clientes y tiendas (config/clients.yaml)
+// Customer and shop directory (config/clients.yaml)
 // ─────────────────────────────────────────────────────────────
 
 export interface Site {
   id: string;
   name: string;
   city: string;
-  /** "HH:MM" hora local de apertura y cierre. */
+  /** "HH:MM" local opening and closing time. */
   open: string;
   close: string;
 }
@@ -114,7 +114,7 @@ export interface DirectoryService {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Casos y trazas
+// Cases and traces
 // ─────────────────────────────────────────────────────────────
 
 export type CaseStatus =
@@ -144,19 +144,19 @@ export interface TimelineEntry {
   id: string;
   at: string;
   kind: TimelineKind;
-  /** Frase corta en español. */
+  /** Short phrase in English. */
   title: string;
   detail?: string;
   actor?: Actor;
   agentId?: string;
   data?: Record<string, unknown>;
-  // Entradas `llm`
+  // `llm` entries
   model?: string;
   inputTokens?: number;
   outputTokens?: number;
   costUsd?: number;
   latencyMs?: number;
-  // Entradas `tool` / `policy`
+  // `tool` / `policy` entries
   tool?: string;
   decision?: PolicyDecision;
   executed?: boolean;
@@ -175,7 +175,7 @@ export interface Case {
   resolvedBy?: Actor;
   createdAt: string;
   updatedAt: string;
-  /** Carga útil específica del proyecto. */
+  /** Project-specific payload. */
   data: Record<string, unknown>;
   costUsd: number;
   tokens: { input: number; output: number };
@@ -197,20 +197,20 @@ export interface CaseService {
   create(input: NewCase): Case;
   get(id: string): Case | undefined;
   list(filter?: { project?: string; status?: CaseStatus }): Case[];
-  /** Primer caso no cerrado (open/running/waiting_approval/escalated) que cumpla el predicado. */
+  /** First unclosed case (open/running/waiting_approval/escalated) matching the predicate. */
   findOpen(predicate: (c: Case) => boolean): Case | undefined;
   update(
     id: string,
     patch: Partial<Pick<Case, 'status' | 'summary' | 'agentId' | 'resolvedBy' | 'severity' | 'data' | 'title'>>,
   ): Case;
-  /** Añade a la traza. Las entradas `llm` suman coste y tokens al caso. */
+  /** Appends to the trace. `llm` entries add cost and tokens to the case. */
   addTimeline(id: string, entry: Omit<TimelineEntry, 'id' | 'at'>): TimelineEntry;
   resolve(id: string, by: Actor, summary?: string): Case;
   escalate(id: string, reason: string): Case;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Aprobaciones y notificaciones
+// Approvals and notifications
 // ─────────────────────────────────────────────────────────────
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'executed' | 'failed';
@@ -224,9 +224,9 @@ export interface Approval {
   tool: string;
   input: unknown;
   scope: Scope;
-  /** "Reiniciar datáfono DAT-01 · Pan de Pueblo · Alcalá" */
+  /** "Restart payment terminal PAY-01 · Pan de Pueblo · Alcalá" */
   summary: string;
-  /** Por qué lo propone quien lo propone. */
+  /** Why whoever proposes it is proposing it. */
   reason?: string;
   risk: RiskClass;
   status: ApprovalStatus;
@@ -241,7 +241,7 @@ export interface ApprovalService {
   create(input: Omit<Approval, 'id' | 'status' | 'createdAt'>): Approval;
   get(id: string): Approval | undefined;
   list(filter?: { status?: ApprovalStatus; caseId?: string }): Approval[];
-  /** `approved` ejecuta la herramienta con `skipPolicy` y registra el resultado. */
+  /** `approved` executes the tool with `skipPolicy` and records the result. */
   decide(id: string, decision: 'approved' | 'rejected', by: string, comment?: string): Promise<Approval>;
 }
 
@@ -261,14 +261,14 @@ export interface NotificationService {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Herramientas
+// Tools
 // ─────────────────────────────────────────────────────────────
 
 export interface ToolResult {
   ok: boolean;
-  /** Texto que ve el modelo. */
+  /** Text the model sees. */
   content: string;
-  /** Datos estructurados para reglas, guiones mock y consola. */
+  /** Structured data for rules, mock scripts and console. */
   data?: unknown;
 }
 
@@ -281,10 +281,10 @@ export interface ToolContext {
 }
 
 export interface ToolDefinition<I = any> {
-  /** ^[a-z0-9_]+$ con prefijo del proyecto: `dispositivo_restart_device`. Sin puntos: la API no los admite. */
+  /** ^[a-z0-9_]+$ with the project prefix: `devices_restart_device`. No dots: the API does not accept them. */
   name: string;
   project: string;
-  /** En español, escrita para el modelo. */
+  /** In English, written for the model. */
   description: string;
   inputSchema: {
     type: 'object';
@@ -292,9 +292,9 @@ export interface ToolDefinition<I = any> {
     required?: string[];
   };
   risk: RiskClass;
-  /** Ámbito sobre el que se evalúa la política. Por defecto, el del caso. */
+  /** Scope against which the policy is evaluated. Defaults to the case's. */
   scope?: (input: I, ctx: { platform: PlatformApi; caseId: string }) => Scope;
-  /** Frase corta para la cola de aprobaciones. */
+  /** Short phrase for the approval queue. */
   describe?: (input: I, platform: PlatformApi) => string;
   handler: (input: I, ctx: ToolContext) => Promise<ToolResult>;
 }
@@ -303,9 +303,9 @@ export interface ToolInvocation {
   caseId: string;
   actor: Actor;
   agentId?: string;
-  /** Por qué se invoca (texto previo del modelo o explicación de la regla). */
+  /** Why it is invoked (the model's preceding text or the rule's explanation). */
   reason?: string;
-  /** Solo para ejecutar una acción que ya aprobó una persona. */
+  /** Only to execute an action a person has already approved. */
   skipPolicy?: boolean;
 }
 
@@ -313,7 +313,7 @@ export interface ToolInvokeOutcome {
   executed: boolean;
   decision: PolicyDecision;
   evaluation?: PolicyEvaluation;
-  /** Si no se ejecutó, un resultado sintético que explica por qué. */
+  /** If not executed, a synthetic result explaining why. */
   result: ToolResult;
   approvalId?: string;
 }
@@ -322,25 +322,25 @@ export interface ToolRegistry {
   register(tool: ToolDefinition): void;
   get(name: string): ToolDefinition | undefined;
   list(): ToolDefinition[];
-  /** Esquemas generados desde el registro. Nunca se escriben a mano en un prompt. */
+  /** Schemas generated from the registry. Never written by hand in a prompt. */
   toApiTools(names: string[]): Anthropic.Tool[];
-  /** Pasa SIEMPRE por el Policy Gate (salvo `skipPolicy`) y deja traza. */
+  /** ALWAYS goes through the Policy Gate (except `skipPolicy`) and leaves a trace. */
   invoke(name: string, input: unknown, invocation: ToolInvocation): Promise<ToolInvokeOutcome>;
 }
 
 export interface PolicyEngine {
   getConfig(): PolicyConfig;
   setActionLevel(action: string, level: AutonomyLevel): PolicyConfig;
-  /** `level: null` elimina el override. */
+  /** `level: null` removes the override. */
   setOverride(scope: Scope, action: string, level: AutonomyLevel | null): PolicyConfig;
   registerPredicate(name: string, fn: PolicyPredicate): void;
   evaluate(action: string, input: unknown, scope: Scope, caseId: string): Promise<PolicyEvaluation>;
-  /** Vuelve a config/policies.yaml. */
+  /** Goes back to config/policies.yaml. */
   reset(): PolicyConfig;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Reglas y eventos de dominio
+// Rules and domain events
 // ─────────────────────────────────────────────────────────────
 
 export interface DomainEvent<P = any> {
@@ -352,9 +352,9 @@ export interface DomainEvent<P = any> {
 export interface Rule<P = any> {
   id: string;
   project: string;
-  /** En español: qué comprueba y qué hace. */
+  /** In English: what it checks and what it does. */
   description: string;
-  /** Nombre del evento de dominio al que se suscribe. */
+  /** Name of the domain event it subscribes to. */
   on: string;
   handle: (event: DomainEvent<P>, platform: PlatformApi) => Promise<void>;
 }
@@ -362,12 +362,12 @@ export interface Rule<P = any> {
 export interface RuleEngine {
   register(rule: Rule): void;
   list(): Rule[];
-  /** Publica el evento de dominio y ejecuta en orden las reglas suscritas. */
+  /** Publishes the domain event and runs the subscribed rules in order. */
   emit<P>(name: string, payload: P): Promise<void>;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Agentes, modelos y runtime
+// Agents, models and runtime
 // ─────────────────────────────────────────────────────────────
 
 export type ModelTier = 'reasoning' | 'fast';
@@ -386,11 +386,11 @@ export interface AgentManifest {
   budget: { tokensPerCase: number; usdPerCase: number };
   tools: string[];
   owner?: string;
-  /** Contenido de prompt.md. */
+  /** Contents of prompt.md. */
   prompt: string;
-  /** Ruta relativa al proyecto: agents/<id>/agent.yaml */
+  /** Path relative to the project: agents/<id>/agent.yaml */
   manifestPath: string;
-  /** Texto crudo del YAML, para enseñarlo en la consola. */
+  /** Raw YAML text, to show it in the console. */
   manifestYaml: string;
 }
 
@@ -409,14 +409,14 @@ export interface LlmRequest {
   messages: Anthropic.MessageParam[];
   tools: Anthropic.Tool[];
   maxTokens: number;
-  /** Índice del turno del asistente, empezando en 0. */
+  /** Index of the assistant turn, starting at 0. */
   turn: number;
-  /** Texto de la tarea con la que arrancó la ejecución (lo usan los guiones mock). */
+  /** Text of the task the run started with (used by the mock scripts). */
   task: string;
 }
 
 export interface LlmResponse {
-  /** Se vuelve a enviar tal cual como turno `assistant` (incluidos bloques de thinking). */
+  /** Sent back as is as the `assistant` turn (including thinking blocks). */
   content: Anthropic.ContentBlockParam[];
   /** 'end_turn' | 'tool_use' | 'max_tokens' | 'refusal' | 'pause_turn' | ... */
   stopReason: string;
@@ -441,14 +441,14 @@ export interface MockContext {
   caseRecord: Case;
   turn: number;
   task: string;
-  /** Resultados de las herramientas del turno anterior (vacío en el turno 0). */
+  /** Tool results from the previous turn (empty on turn 0). */
   lastResults: MockToolResult[];
-  /** Todos los resultados de esta ejecución, en orden. */
+  /** All results of this run, in order. */
   allResults: MockToolResult[];
   platform: PlatformApi;
 }
 
-/** Sin `toolCalls` (o vacío) → fin de turno con `text` como resumen final. */
+/** Without `toolCalls` (or empty) → end of turn with `text` as the final summary. */
 export interface MockTurn {
   text?: string;
   toolCalls?: { name: string; input: Record<string, unknown> }[];
@@ -458,7 +458,7 @@ export type MockScript = (ctx: MockContext) => MockTurn | Promise<MockTurn>;
 
 export interface LlmClient {
   provider: LlmProviderId;
-  /** "Claude API · claude-opus-5" o "Simulado · sin IA real". */
+  /** "Claude API · claude-opus-5" or "Simulated · no real AI". */
   label: string;
   modelFor(tier: ModelTier): string;
   complete(request: LlmRequest): Promise<LlmResponse>;
@@ -468,7 +468,7 @@ export interface LlmClient {
 export interface RunAgentInput {
   agentId: string;
   caseId: string;
-  /** Mensaje inicial en español describiendo qué hay que hacer. */
+  /** Initial message in English describing what needs to be done. */
   task: string;
 }
 
@@ -495,21 +495,21 @@ export interface ActiveRun {
 
 export interface AgentRuntime {
   run(input: RunAgentInput): Promise<RunAgentResult>;
-  /** Encola respetando el tope de concurrencia (3 por defecto). */
+  /** Enqueues respecting the concurrency cap (3 by default). */
   enqueue(input: RunAgentInput): void;
-  /** Resuelve cuando no queda nada en curso ni en cola. */
+  /** Resolves when nothing is running or queued. */
   idle(): Promise<void>;
   activeRuns(): ActiveRun[];
 }
 
 // ─────────────────────────────────────────────────────────────
-// Proyectos y escenarios
+// Projects and scenarios
 // ─────────────────────────────────────────────────────────────
 
 export interface Scenario {
   id: string;
   project: string;
-  /** Texto del botón en el panel de demo. */
+  /** Button text in the demo panel. */
   title: string;
   description: string;
   order: number;
@@ -523,29 +523,29 @@ export interface ProjectModule {
   tools: ToolDefinition[];
   rules: Rule[];
   predicates?: Record<string, PolicyPredicate>;
-  /** agentId → guion del modo simulado. */
+  /** agentId → simulated mode script. */
   mocks?: Record<string, MockScript>;
   scenarios: Scenario[];
   init?(platform: PlatformApi): Promise<void>;
   reset?(platform: PlatformApi): Promise<void>;
-  /** Estado que pinta la vista del proyecto en la consola. */
+  /** State rendered by the project view in the console. */
   snapshot?(platform: PlatformApi): unknown;
   stop?(): void;
 }
 
 export interface ProjectRegistry {
-  /** Registra herramientas, reglas, predicados y mocks, y llama a `init`. */
+  /** Registers tools, rules, predicates and mocks, and calls `init`. */
   register(project: ProjectModule): Promise<void>;
   list(): ProjectModule[];
   get(id: string): ProjectModule | undefined;
   scenarios(): Scenario[];
   runScenario(id: string): Promise<{ message: string; caseIds?: string[] }>;
-  /** Avisa a la consola de que el snapshot del proyecto ha cambiado. */
+  /** Tells the console that the project snapshot has changed. */
   changed(projectId: string): void;
 }
 
 // ─────────────────────────────────────────────────────────────
-// Persistencia, eventos y métricas
+// Persistence, events and metrics
 // ─────────────────────────────────────────────────────────────
 
 export interface Store {
@@ -584,7 +584,7 @@ export interface Metrics {
   resolvedByRule: number;
   resolvedByAgent: number;
   resolvedByHuman: number;
-  /** (regla + agente) / resueltos. 0 si no hay resueltos. */
+  /** (rule + agent) / resolved. 0 if nothing is resolved. */
   autoResolutionRate: number;
   pendingApprovals: number;
   costUsd: number;
@@ -597,14 +597,14 @@ export interface Metrics {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Plataforma
+// Platform
 // ─────────────────────────────────────────────────────────────
 
 export interface PlatformApi {
   readonly rootDir: string;
   readonly dataDir: string;
   readonly startedAt: string;
-  /** Modo rápido (tests/smoke): temporizadores y latencias casi a cero. */
+  /** Fast mode (tests/smoke): timers and latencies close to zero. */
   readonly fast: boolean;
   events: EventBus;
   store: Store;
@@ -620,21 +620,21 @@ export interface PlatformApi {
   llm: LlmClient;
   projects: ProjectRegistry;
   metrics(): Metrics;
-  /** Borra estado, vuelve a las políticas del YAML y reinicia los proyectos. */
+  /** Clears state, goes back to the YAML policies and resets the projects. */
   reset(): Promise<void>;
-  /** Para temporizadores y guarda el estado. */
+  /** Stops timers and saves the state. */
   shutdown(): Promise<void>;
 }
 
 export interface CreatePlatformOptions {
   rootDir: string;
-  /** Por defecto `<rootDir>/data`. */
+  /** Defaults to `<rootDir>/data`. */
   dataDir?: string;
-  /** Por defecto: LLM_PROVIDER, o `anthropic` si hay ANTHROPIC_API_KEY, o `mock`. */
+  /** Defaults to LLM_PROVIDER, or `anthropic` if ANTHROPIC_API_KEY is set, or `mock`. */
   provider?: LlmProviderId;
-  /** Por defecto MOCK_LATENCY_MS o 700. */
+  /** Defaults to MOCK_LATENCY_MS or 700. */
   mockLatencyMs?: number;
   fast?: boolean;
-  /** No leer ni escribir disco (smoke). */
+  /** Neither read nor write the disk (smoke). */
   inMemory?: boolean;
 }

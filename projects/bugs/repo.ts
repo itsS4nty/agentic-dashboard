@@ -1,9 +1,9 @@
 /**
- * Mini-repositorio real de `terminal-pagos` en `<dataDir>/repos/terminal-pagos`.
+ * Small real repository of `payment-terminal` in `<dataDir>/repos/payment-terminal`.
  *
- * Todo pasa por git y node de verdad, siempre con `execFile` (sin shell). El repositorio
- * tiene un único directorio de trabajo, así que las operaciones se serializan con
- * `exclusive()` y cualquier operación sobre una rama vuelve a dejar `main` al terminar.
+ * Everything goes through real git and node, always with `execFile` (no shell). The repository
+ * has a single working directory, so operations are serialised with `exclusive()` and any
+ * operation on a branch leaves `main` checked out again when it finishes.
  */
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -16,18 +16,18 @@ import { COMPONENT, type TestSummary } from './state.ts';
 
 const TEMPLATE_DIR = fileURLToPath(new URL('./template/', import.meta.url));
 
-/** Comando de tests tal y como se enseña al modelo y en la consola. */
+/** Test command as shown to the model and in the console. */
 export const TEST_COMMAND = 'node --import tsx --test test/*.test.ts';
 
 const GIT_CONFIG = [
-  '-c', 'user.name=Agente de código',
-  '-c', 'user.email=agente@demo.local',
+  '-c', 'user.name=Code agent',
+  '-c', 'user.email=agent@demo.local',
   '-c', 'commit.gpgsign=false',
 ];
 
 /**
- * Cargador de tsx resuelto desde este proyecto: los tests funcionan aunque `dataDir`
- * no cuelgue de la raíz. Si no se puede resolver, se usa el nombre del paquete.
+ * tsx loader resolved from this project: tests work even if `dataDir` is not under
+ * the root. If it cannot be resolved, the package name is used.
  */
 const TSX_LOADER = (() => {
   try {
@@ -41,7 +41,7 @@ const TEST_TIMEOUT_MS = 60_000;
 const IGNORED_DIRS = new Set(['.git', 'node_modules']);
 
 export interface TestRun extends TestSummary {
-  /** Nombres de los tests que fallan. */
+  /** Names of the failing tests. */
   failures: string[];
 }
 
@@ -66,7 +66,7 @@ export interface GitRun extends ExecResult {
   args: string[];
 }
 
-/** Ejecuciones de git tal cual, antes de limpiar secretos. Solo para comprobaciones (github-check.ts). */
+/** Raw git runs, before secrets are scrubbed. For checks only (github-check.ts). */
 let gitObserver: ((run: GitRun) => void) | undefined;
 export function setGitObserver(observer: ((run: GitRun) => void) | undefined): void {
   gitObserver = observer;
@@ -87,11 +87,11 @@ function exec(
           resolve({ code: 0, stdout, stderr });
           return;
         }
-        // Con código de salida numérico el proceso llegó a ejecutarse y su salida ya lo explica;
-        // si no (git o node no encontrados, proceso matado), se añade el mensaje del error.
+        // With a numeric exit code the process did run and its output already explains it;
+        // otherwise (git or node not found, process killed) the error message is appended.
         const exited = typeof error.code === 'number';
         const killed = error.killed
-          ? `\nProceso detenido: ha superado el tiempo máximo de ${Math.round((options.timeout ?? 0) / 1000)} s.`
+          ? `\nProcess stopped: it exceeded the maximum time of ${Math.round((options.timeout ?? 0) / 1000)} s.`
           : '';
         resolve({
           code: exited ? (error.code as number) : 1,
@@ -114,7 +114,7 @@ export class TerminalRepo {
     this.dir = path.join(dataDir, 'repos', COMPONENT);
   }
 
-  /** Ejecuta la tarea en exclusiva: nunca hay dos operaciones a la vez sobre el repositorio. */
+  /** Runs the task exclusively: there are never two operations at once on the repository. */
   exclusive<T>(task: () => Promise<T>): Promise<T> {
     const result = this.queue.then(task, task);
     this.queue = result.catch(() => undefined);
@@ -122,18 +122,18 @@ export class TerminalRepo {
   }
 
   /**
-   * Ejecuta git en el repositorio (solo local: no tiene remoto). El entorno va sin secretos y la
-   * salida se devuelve ya limpia de secretos.
+   * Runs git in the repository (local only: it has no remote). The environment carries no secrets
+   * and the output is returned already scrubbed of secrets.
    */
   async git(
     args: string[],
     options: { allowFailure?: boolean; env?: NodeJS.ProcessEnv; timeout?: number } = {},
   ): Promise<ExecResult> {
-    // Salvaguarda: sin un .git propio no se ejecuta nada (salvo init), para no tocar nunca
-    // un repositorio padre. GIT_CEILING_DIRECTORIES impide además subir de directorio.
+    // Safeguard: without its own .git nothing runs (except init), so a parent repository is
+    // never touched. GIT_CEILING_DIRECTORIES also prevents walking up directories.
     const command = args.find((arg, i) => !arg.startsWith('-') && args[i - 1] !== '-c') ?? args[0];
     if (command !== 'init' && !existsSync(path.join(this.dir, '.git'))) {
-      throw new Error(`No hay repositorio git en ${this.dir}`);
+      throw new Error(`There is no git repository in ${this.dir}`);
     }
     const fullArgs = [...GIT_CONFIG, ...args];
     const raw = await exec('git', fullArgs, {
@@ -149,7 +149,7 @@ export class TerminalRepo {
     return result;
   }
 
-  /** Copia la plantilla desde cero y hace el commit inicial en `main`. */
+  /** Copies the template from scratch and makes the initial commit on `main`. */
   async recreate(): Promise<void> {
     await rm(this.dir, { recursive: true, force: true });
     await mkdir(path.dirname(this.dir), { recursive: true });
@@ -181,14 +181,14 @@ export class TerminalRepo {
     await this.git(['checkout', '-q', '-f', 'main']);
   }
 
-  /** Pone la rama en el directorio de trabajo, ejecuta la tarea y vuelve siempre a `main`. */
+  /** Checks out the branch, runs the task and always returns to `main`. */
   async onBranch<T>(branch: string, task: () => Promise<T>): Promise<T> {
     if (branch === 'main') return task();
     await this.git(['checkout', '-q', '-f', branch]);
     try {
       return await task();
     } catch (error) {
-      // Deja la rama como estaba: sin cambios a medio escribir.
+      // Leave the branch as it was: no half-written changes.
       await this.git(['reset', '-q', '--hard'], { allowFailure: true });
       await this.git(['clean', '-fdq'], { allowFailure: true });
       throw error;
@@ -207,33 +207,33 @@ export class TerminalRepo {
     return stdout.trim();
   }
 
-  /** SHA completo de una referencia (rama, `HEAD`…). */
+  /** Full SHA of a ref (branch, `HEAD`…). */
   async sha(ref: string): Promise<string> {
     const { stdout } = await this.git(['rev-parse', '--verify', `${ref}^{commit}`]);
     return stdout.trim();
   }
 
-  /** Quita `origin` si quedó de una versión anterior de la demo: el repositorio es solo local. */
+  /** Removes `origin` if left over from an earlier version of the demo: the repository is local only. */
   async removeRemote(): Promise<void> {
     await this.git(['remote', 'remove', 'origin'], { allowFailure: true });
   }
 
-  /** Ruta absoluta dentro del repositorio. Lanza si sale de él o apunta a `.git`. */
+  /** Absolute path inside the repository. Throws if it leaves it or points to `.git`. */
   resolve(relativePath: unknown): string {
     const clean = typeof relativePath === 'string' ? relativePath.trim() : '';
-    if (!clean) throw new Error('Ruta vacía');
+    if (!clean) throw new Error('Empty path');
     const absolute = path.resolve(this.dir, clean);
     const relative = path.relative(this.dir, absolute);
     if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-      throw new Error(`Ruta fuera del repositorio: ${clean}`);
+      throw new Error(`Path outside the repository: ${clean}`);
     }
     if (IGNORED_DIRS.has(relative.split(path.sep)[0])) {
-      throw new Error(`Ruta no permitida: ${clean}`);
+      throw new Error(`Path not allowed: ${clean}`);
     }
     return absolute;
   }
 
-  /** Ruta relativa normalizada (con `/`) de una ruta ya validada. */
+  /** Normalised relative path (with `/`) of an already validated path. */
   relative(relativePath: unknown): string {
     return toPosix(path.relative(this.dir, this.resolve(relativePath)));
   }
@@ -263,8 +263,8 @@ export class TerminalRepo {
       return await readFile(absolute, 'utf8');
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT') throw new Error(`No existe el fichero: ${String(relativePath)}`);
-      if (code === 'EISDIR') throw new Error(`Es un directorio, no un fichero: ${String(relativePath)}`);
+      if (code === 'ENOENT') throw new Error(`File does not exist: ${String(relativePath)}`);
+      if (code === 'EISDIR') throw new Error(`It is a directory, not a file: ${String(relativePath)}`);
       throw error;
     }
   }
@@ -293,20 +293,20 @@ export class TerminalRepo {
 
   async readVersion(): Promise<string> {
     const pkg = JSON.parse(await readFile(path.join(this.dir, 'package.json'), 'utf8')) as { version?: string };
-    if (!pkg.version) throw new Error('package.json no tiene versión');
+    if (!pkg.version) throw new Error('package.json has no version');
     return pkg.version;
   }
 
-  /** Cambia solo el campo `version` de package.json, respetando el formato. */
+  /** Changes only the `version` field of package.json, preserving the formatting. */
   async writeVersion(version: string): Promise<void> {
     const file = path.join(this.dir, 'package.json');
     const text = await readFile(file, 'utf8');
     await writeFile(file, text.replace(/"version":\s*"[^"]*"/, `"version": "${version}"`), 'utf8');
   }
 
-  /** Ejecuta los tests sobre lo que haya en el directorio de trabajo. */
+  /** Runs the tests on whatever is in the working directory. */
   async runTests(): Promise<TestRun> {
-    // Sin secretos en el entorno: el código de los tests lo escribe un agente.
+    // No secrets in the environment: the code under test is written by an agent.
     const env = childEnv({ NO_COLOR: '1' });
     delete env.FORCE_COLOR;
     delete env.NODE_TEST_CONTEXT;
@@ -321,7 +321,7 @@ export class TerminalRepo {
     return { passed, failed, output: this.cleanOutput(raw), failures: readFailures(raw) };
   }
 
-  /** Rutas relativas al repositorio y sin las líneas internas de node en las trazas. */
+  /** Paths relative to the repository and without node internal lines in stack traces. */
   private cleanOutput(raw: string): string {
     return redact(raw)
       .split(pathToFileURL(this.dir).href).join('.')
@@ -361,7 +361,7 @@ export function repoFor(platform: PlatformApi): TerminalRepo {
   return repo;
 }
 
-/** Ruta del repositorio para la consola: relativa a la raíz del proyecto si cuelga de ella. */
+/** Repository path for the console: relative to the project root if it is under it. */
 export function displayPath(platform: PlatformApi): string {
   const dir = repoFor(platform).dir;
   const relative = path.relative(platform.rootDir, dir);

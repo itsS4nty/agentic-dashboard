@@ -1,6 +1,6 @@
 /**
- * Componentes base de la consola (docs/DESIGN.md § 4).
- * Uso: `import { Button, Card, StatusDot } from '../ui/index.ts';`
+ * Base components of the console (docs/DESIGN.md § 4).
+ * Usage: `import { Button, Card, StatusDot } from '../ui/index.ts';`
  */
 export { default as Badge } from './Badge.vue';
 export { default as Button } from './Button.vue';

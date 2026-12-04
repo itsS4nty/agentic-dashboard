@@ -1,4 +1,4 @@
-# Directorio de clientes y tiendas. Datos ficticios para la demo.
+# Customer and shop directory. Fictitious data for the demo.
 clients:
   - id: horno-real
     name: Panaderías Horno Real

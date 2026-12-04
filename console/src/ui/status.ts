@@ -1,6 +1,6 @@
 /**
- * Correspondencia fija entre estados del dominio y su presentación (docs/DESIGN.md § 3).
- * Las vistas la usan para que un mismo estado se vea igual en toda la consola.
+ * Fixed mapping between domain states and their presentation (docs/DESIGN.md § 3).
+ * Views use it so that the same state looks the same across the whole console.
  */
 import type {
   Actor,
@@ -24,34 +24,34 @@ export interface BadgePresentation {
 }
 
 export const CASE_STATUS: Record<CaseStatus, StatusPresentation> = {
-  resolved: { status: 'success', label: 'Resuelto' },
-  open: { status: 'neutral', label: 'Abierto' },
-  running: { status: 'pending', label: 'En curso' },
-  waiting_approval: { status: 'warning', label: 'Pendiente de aprobación' },
-  escalated: { status: 'danger', label: 'Escalado' },
-  failed: { status: 'danger', label: 'Fallido' },
+  resolved: { status: 'success', label: 'Resolved' },
+  open: { status: 'neutral', label: 'Open' },
+  running: { status: 'pending', label: 'In progress' },
+  waiting_approval: { status: 'warning', label: 'Awaiting approval' },
+  escalated: { status: 'danger', label: 'Escalated' },
+  failed: { status: 'danger', label: 'Failed' },
 };
 
 export const DEVICE_STATUS: Record<DeviceStatus, StatusPresentation> = {
-  ok: { status: 'success', label: 'Operativo' },
-  restarting: { status: 'pending', label: 'Reiniciando' },
-  paper_out: { status: 'warning', label: 'Sin papel' },
-  locked: { status: 'danger', label: 'Bloqueado' },
-  offline: { status: 'danger', label: 'Sin conexión' },
+  ok: { status: 'success', label: 'Operational' },
+  restarting: { status: 'pending', label: 'Restarting' },
+  paper_out: { status: 'warning', label: 'Out of paper' },
+  locked: { status: 'danger', label: 'Locked' },
+  offline: { status: 'danger', label: 'Offline' },
 };
 
 export const APPROVAL_STATUS: Record<ApprovalStatus, StatusPresentation> = {
-  pending: { status: 'warning', label: 'Pendiente' },
-  approved: { status: 'success', label: 'Aprobada' },
-  executed: { status: 'success', label: 'Aprobada y ejecutada' },
-  rejected: { status: 'neutral', label: 'Rechazada' },
-  failed: { status: 'danger', label: 'Falló' },
+  pending: { status: 'warning', label: 'Pending' },
+  approved: { status: 'success', label: 'Approved' },
+  executed: { status: 'success', label: 'Approved and executed' },
+  rejected: { status: 'neutral', label: 'Rejected' },
+  failed: { status: 'danger', label: 'Failed' },
 };
 
 export const ACTOR_BADGE: Record<Actor, BadgePresentation> = {
-  rule: { variant: 'neutral', label: 'Regla' },
-  agent: { variant: 'inverted', label: 'IA' },
-  human: { variant: 'outline', label: 'Persona' },
+  rule: { variant: 'neutral', label: 'Rule' },
+  agent: { variant: 'inverted', label: 'AI' },
+  human: { variant: 'outline', label: 'Person' },
 };
 
 export function decisionBadge(decision: PolicyDecision): BadgePresentation {
@@ -60,7 +60,7 @@ export function decisionBadge(decision: PolicyDecision): BadgePresentation {
   return { variant, label: decisionLabel(decision) };
 }
 
-/** Riesgos que se destacan como `Badge` outline; el resto va como texto `--fg-muted`. */
+/** Risks highlighted as an outline `Badge`; the rest are shown as `--fg-muted` text. */
 const RISK_HIGHLIGHT: ReadonlySet<RiskClass> = new Set(['financial', 'physical', 'code']);
 
 export function riskPresentation(risk: RiskClass): { label: string; badge: boolean } {

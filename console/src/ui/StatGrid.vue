@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Rejilla de cifras dentro de un único marco, con celdas separadas por bordes de 1px.
- * `columns` (2 · 3 · 4 · 6; por defecto 3) se adapta al ancho del propio marco: 6 → 3 → 2 → 1,
- * 4 → 2 → 1, 3 → 2 → 1, 2 → 1. `size` (md · sm) llega a cada `Stat` hijo. Slot default: `Stat`.
+ * Grid of figures inside a single frame, with cells separated by 1px borders.
+ * `columns` (2 · 3 · 4 · 6; default 3) adapts to the width of the frame itself: 6 → 3 → 2 → 1,
+ * 4 → 2 → 1, 3 → 2 → 1, 2 → 1. `size` (md · sm) reaches every child `Stat`. Default slot: `Stat`.
  */
 import { provide, toRef } from 'vue';
 import { STAT_SIZE_KEY } from './stat-context.ts';
@@ -35,7 +35,7 @@ provide(STAT_SIZE_KEY, toRef(props, 'size'));
   border-radius: var(--radius-lg);
 }
 
-/* El margen negativo esconde el borde derecho e inferior de las celdas del extremo bajo el marco. */
+/* The negative margin hides the right and bottom borders of the edge cells under the frame. */
 .stat-grid__cells {
   display: grid;
   margin: 0 -1px -1px 0;
@@ -59,7 +59,7 @@ provide(STAT_SIZE_KEY, toRef(props, 'size'));
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* Umbrales pensados para celdas de al menos ~180px. */
+/* Thresholds designed for cells at least ~180px wide. */
 @container (min-width: 1040px) {
   .cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));

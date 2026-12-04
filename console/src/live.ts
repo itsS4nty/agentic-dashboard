@@ -1,7 +1,7 @@
 /**
- * Estado vivo de la consola: carga inicial por HTTP y actualizaciones por SSE.
- * Las vistas leen `live` directamente; para snapshots de proyecto, observan
- * `live.projectVersion[id]` y vuelven a pedir `api.project(id)` cuando cambia.
+ * The console's live state: initial load over HTTP and updates over SSE.
+ * Views read `live` directly; for project snapshots, they watch
+ * `live.projectVersion[id]` and request `api.project(id)` again when it changes.
  */
 import { reactive } from 'vue';
 import type {
@@ -59,7 +59,7 @@ function refreshMetricsSoon() {
     try {
       live.metrics = await api.metrics();
     } catch {
-      /* el servidor puede estar reiniciando */
+      /* the server may be restarting */
     }
   }, 400);
 }
@@ -103,7 +103,7 @@ function handle(event: PlatformEvent) {
   switch (event.type) {
     case 'case.upsert':
       live.cases[event.case.id] = event.case;
-      // La primera línea de traza puede llegar antes que el caso: pon el título que faltaba.
+      // The first trace line may arrive before the case: fill in the missing title.
       for (const item of live.feed) {
         if (item.caseId === event.case.id && item.caseTitle === item.caseId) {
           item.caseTitle = event.case.title;
@@ -167,7 +167,7 @@ export function startLive() {
       try {
         handle(JSON.parse(msg.data) as PlatformEvent);
       } catch {
-        /* ignora mensajes mal formados */
+        /* ignore malformed messages */
       }
     };
     source.onerror = () => {

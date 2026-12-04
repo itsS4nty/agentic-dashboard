@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Aprobación (docs/DESIGN.md § 6). Tarjeta con lo que se pide: resumen, acción, ámbito, quién lo
- * propone, riesgo y caso; el motivo; la entrada JSON plegada; y la decisión (comentario opcional,
- * Rechazar y Aprobar). Tras decidir, el pie muestra el estado final con StatusDot, quién decidió,
- * cuándo, el comentario y el resultado.
- * API conservada: props `approval` y `showCaseLink` (true); sin eventos.
+ * Approval (docs/DESIGN.md § 6). Card with what is being requested: summary, action, scope, who
+ * proposes it, risk and case; the reason; the folded JSON input; and the decision (optional comment,
+ * Reject and Approve). After deciding, the footer shows the final status with StatusDot, who decided,
+ * when, the comment and the result.
+ * API kept: props `approval` and `showCaseLink` (true); no events.
  */
 import { computed, nextTick, ref, useId } from 'vue';
 import type { Approval } from '../../../platform/contracts.ts';
@@ -26,7 +26,7 @@ import {
 } from '../ui/index.ts';
 import CaseLink from '../views/project/CaseLink.vue';
 import { agentName, describeScope, projectName } from './catalog.ts';
-import { errorMessage, excerpt, sinPartir, toJson } from './format.ts';
+import { errorMessage, excerpt, noBreak, toJson } from './format.ts';
 
 const props = withDefaults(defineProps<{ approval: Approval; showCaseLink?: boolean }>(), { showCaseLink: true });
 
@@ -36,7 +36,7 @@ const error = ref('');
 
 const root = ref<{ $el: HTMLElement } | null>(null);
 const decision = ref<HTMLElement | null>(null);
-const titleId = `aprobacion-${useId()}`;
+const titleId = `approval-${useId()}`;
 
 const pending = computed(() => props.approval.status === 'pending');
 const caseTitle = computed(() => live.cases[props.approval.caseId]?.title);
@@ -45,14 +45,14 @@ const risk = computed(() => riskPresentation(props.approval.risk));
 const inputJson = computed(() => toJson(props.approval.input));
 
 const fields = computed<KeyValueItem[]>(() => [
-  { label: 'Acción', value: props.approval.tool, mono: true },
-  { label: 'Ámbito', value: describeScope(props.approval.scope) },
-  { label: 'Propone', slot: 'propone' },
-  { label: 'Riesgo', slot: 'riesgo' },
-  ...(props.showCaseLink ? [{ label: 'Caso', slot: 'caso' }] : []),
+  { label: 'Action', value: props.approval.tool, mono: true },
+  { label: 'Scope', value: describeScope(props.approval.scope) },
+  { label: 'Proposed by', slot: 'proposer' },
+  { label: 'Risk', slot: 'risk' },
+  ...(props.showCaseLink ? [{ label: 'Case', slot: 'case' }] : []),
 ]);
 
-// ── Resultado ───────────────────────────────────────────
+// ── Result ──────────────────────────────────────────────
 
 const executing = computed(() => busy.value === 'approved' && props.approval.status === 'approved');
 const failed = computed(
@@ -60,7 +60,7 @@ const failed = computed(
 );
 
 const outcome = computed<StatusPresentation>(() => {
-  if (executing.value) return { status: 'pending', label: 'Aprobada · ejecutando…' };
+  if (executing.value) return { status: 'pending', label: 'Approved · executing…' };
   const base = APPROVAL_STATUS[props.approval.status];
   return failed.value ? { status: 'danger', label: base.label } : base;
 });
@@ -68,11 +68,11 @@ const outcome = computed<StatusPresentation>(() => {
 const detail = computed(() => {
   const a = props.approval;
   if (a.result) return excerpt(a.result.content, 220);
-  if (a.status === 'rejected') return 'No se ejecutó';
+  if (a.status === 'rejected') return 'Not executed';
   return '';
 });
 
-// ── Decidir ─────────────────────────────────────────────
+// ── Decide ──────────────────────────────────────────────
 
 async function decide(choice: 'approved' | 'rejected') {
   if (busy.value) return;
@@ -82,7 +82,7 @@ async function decide(choice: 'approved' | 'rejected') {
     const updated = await api.decide(props.approval.id, choice, comment.value.trim() || undefined);
     live.approvals[updated.id] = updated;
     await nextTick();
-    // Los botones desaparecen al decidir: el foco pasa al resultado si no se ha ido a otra parte.
+    // The buttons disappear once decided: focus moves to the result unless it has gone elsewhere.
     const active = document.activeElement;
     const card = root.value?.$el;
     if (!active || active === document.body || card?.contains(active)) {
@@ -99,7 +99,7 @@ async function decide(choice: 'approved' | 'rejected') {
 <template>
   <Card ref="root" as="article" class="approval" :heading-level="3" :aria-labelledby="titleId">
     <template #header>
-      <h3 :id="titleId" class="approval__title">{{ sinPartir(approval.summary) }}</h3>
+      <h3 :id="titleId" class="approval__title">{{ noBreak(approval.summary) }}</h3>
       <p class="approval__meta">
         {{ projectName(approval.project) }}
         <span aria-hidden="true">·</span>
@@ -112,21 +112,21 @@ async function decide(choice: 'approved' | 'rejected') {
 
     <div class="approval__body">
       <KeyValue :items="fields">
-        <template #propone>
+        <template #proposer>
           <span class="approval__proposer">
             <Badge :variant="actor.variant" :label="actor.label" />
             <span v-if="approval.actor === 'agent'">{{ agentName(approval.agentId) }}</span>
           </span>
         </template>
-        <template #riesgo>
+        <template #risk>
           <Badge v-if="risk.badge" variant="outline" :label="risk.label" />
           <span v-else class="approval__muted">{{ risk.label }}</span>
         </template>
-        <template #caso>
+        <template #case>
           <CaseLink
             :case-id="approval.caseId"
             :label="caseTitle"
-            v-bind="caseTitle ? { title: `Abrir el caso «${caseTitle}»` } : {}"
+            v-bind="caseTitle ? { title: `Open the case “${caseTitle}”` } : {}"
           />
         </template>
       </KeyValue>
@@ -138,7 +138,7 @@ async function decide(choice: 'approved' | 'rejected') {
           <svg class="fold__chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
             <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          Entrada de la acción (JSON)
+          Action input (JSON)
         </summary>
         <CodeBlock class="fold__code" :code="inputJson" max-height="200px" wrap />
       </details>
@@ -151,7 +151,7 @@ async function decide(choice: 'approved' | 'rejected') {
           class="approval__decision"
           tabindex="-1"
           role="group"
-          :aria-label="pending ? 'Decisión' : 'Decisión registrada'"
+          :aria-label="pending ? 'Decision' : 'Recorded decision'"
           aria-live="polite"
         >
           <form v-if="pending" class="approval__form" @submit.prevent>
@@ -159,16 +159,16 @@ async function decide(choice: 'approved' | 'rejected') {
               v-model="comment"
               class="approval__comment"
               type="text"
-              placeholder="Comentario (opcional)"
-              aria-label="Comentario para la decisión"
+              placeholder="Comment (optional)"
+              aria-label="Comment on the decision"
               :disabled="!!busy"
             />
             <div class="approval__buttons">
               <Button :loading="busy === 'rejected'" :disabled="busy === 'approved'" @click="decide('rejected')">
-                Rechazar
+                Reject
               </Button>
               <Button variant="primary" :loading="busy === 'approved'" :disabled="busy === 'rejected'" @click="decide('approved')">
-                Aprobar
+                Approve
               </Button>
             </div>
           </form>
@@ -178,17 +178,17 @@ async function decide(choice: 'approved' | 'rejected') {
               <StatusDot class="approval__status" :status="outcome.status" :label="outcome.label" />
               <span class="approval__by">
                 <span aria-hidden="true">·</span>
-                {{ approval.decidedBy ?? 'Consola' }}
+                {{ approval.decidedBy ?? 'Console' }}
               </span>
               <RelativeTime :at="approval.decidedAt" class="approval__decided-at" />
             </p>
-            <p v-if="approval.comment" class="approval__line">«{{ approval.comment }}»</p>
+            <p v-if="approval.comment" class="approval__line">“{{ approval.comment }}”</p>
             <p v-if="detail" class="approval__line" :class="{ 'is-danger': failed }">{{ detail }}</p>
           </div>
         </div>
 
         <p v-if="error" class="approval__error" role="alert">
-          <StatusDot status="danger" :label="`No se pudo registrar la decisión: ${error}`" />
+          <StatusDot status="danger" :label="`The decision could not be recorded: ${error}`" />
         </p>
       </div>
     </template>
@@ -196,7 +196,7 @@ async function decide(choice: 'approved' | 'rejected') {
 </template>
 
 <style scoped>
-/* ── Cabecera ──────────────────────────────────────────── */
+/* ── Header ────────────────────────────────────────────── */
 .approval__title {
   margin: 0;
   font-size: var(--text-base);
@@ -227,7 +227,7 @@ async function decide(choice: 'approved' | 'rejected') {
   line-height: 20px;
 }
 
-/* ── Cuerpo ────────────────────────────────────────────── */
+/* ── Body ──────────────────────────────────────────────── */
 .approval__body {
   display: flex;
   flex-direction: column;
@@ -253,7 +253,7 @@ async function decide(choice: 'approved' | 'rejected') {
   text-wrap: pretty;
 }
 
-/* ── Plegable ──────────────────────────────────────────── */
+/* ── Collapsible ───────────────────────────────────────── */
 .fold__summary {
   display: inline-flex;
   align-items: center;
@@ -290,7 +290,7 @@ async function decide(choice: 'approved' | 'rejected') {
   margin-top: 8px;
 }
 
-/* ── Pie: decisión ─────────────────────────────────────── */
+/* ── Footer: decision ──────────────────────────────────── */
 .approval__footer {
   display: flex;
   flex: 1 1 100%;

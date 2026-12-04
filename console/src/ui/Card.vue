@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Tarjeta: borde de 1px, radio 8px, sin sombra. Cabecera opcional con `title` (14px 600),
- * `description` (una línea gris) y slot `actions`. `padded=false` deja el cuerpo a sangre
- * (tablas, listas): la cabecera lleva entonces un borde inferior y las celdas de una
- * `table.table` se alinean con el título. Slots: default, `actions`, `header` (sustituye
- * título y descripción) y `footer`.
+ * Card: 1px border, 8px radius, no shadow. Optional header with `title` (14px 600),
+ * `description` (one grey line) and an `actions` slot. `padded=false` makes the body full-bleed
+ * (tables, lists): the header then has a bottom border and the cells of a
+ * `table.table` line up with the title. Slots: default, `actions`, `header` (replaces
+ * title and description) and `footer`.
  */
 import { computed, useSlots } from 'vue';
 
@@ -87,7 +87,7 @@ const hasHeader = computed(() => !!(props.title || props.description || slots.he
   line-height: 20px;
   color: var(--fg-muted);
 }
-/* Alto fijo de una línea de título: botones y controles quedan centrados con él sin engordar la cabecera. */
+/* Fixed height of one title line: buttons and controls are centred on it without thickening the header. */
 .card__actions {
   display: flex;
   align-items: center;
@@ -111,7 +111,7 @@ const hasHeader = computed(() => !!(props.title || props.description || slots.he
   border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
 }
 
-/* Tablas a sangre: las celdas extremas se alinean con el título de la tarjeta. */
+/* Full-bleed tables: the outer cells line up with the card title. */
 .card--flush .card__body :deep(table.table th:first-child),
 .card--flush .card__body :deep(table.table td:first-child) {
   padding-left: 16px;

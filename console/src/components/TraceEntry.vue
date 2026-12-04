@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * Un paso de la traza de un caso, sobre `TimelineItem` (se usa dentro de `Timeline`).
- * - Marcador: rojo si bloquea, escala, falla o da error; ámbar si pide aprobación; verde si
- *   resuelve o se aprueba; gris en el resto.
- * - A la derecha, el actor (`Badge` Regla · IA · Persona) y la hora.
- * - Meta: en llamadas a IA, agente, modelo, tokens, coste y latencia; en acciones y políticas,
- *   la acción, la decisión y si se ejecutó.
- * - Detalle: el texto del paso y, plegados en «Detalles», la salida completa y los datos.
+ * One step in a case trace, on top of `TimelineItem` (used inside `Timeline`).
+ * - Marker: red if it blocks, escalates, fails or errors; amber if it asks for approval; green if it
+ *   resolves or is approved; grey otherwise.
+ * - On the right, the actor (`Badge` Rule · AI · Person) and the time.
+ * - Meta: for AI calls, agent, model, tokens, cost and latency; for actions and policies,
+ *   the action, the decision and whether it was executed.
+ * - Detail: the step's text and, folded under “Details”, the full output and the data.
  */
 import { computed } from 'vue';
 import type { TimelineEntry } from '../../../platform/contracts.ts';
@@ -16,7 +16,7 @@ import TimelineItem from '../ui/TimelineItem.vue';
 import { ACTOR_BADGE, decisionBadge } from '../ui/status.ts';
 import type { Status } from '../ui/types.ts';
 import { agentName } from './catalog.ts';
-import { excerpt, formatInt, formatLatency, formatUsd, sinPartir, toJson } from './format.ts';
+import { excerpt, formatInt, formatLatency, formatUsd, noBreak, toJson } from './format.ts';
 
 const props = defineProps<{ entry: TimelineEntry }>();
 
@@ -25,18 +25,18 @@ const OUTPUT_EXCERPT = 160;
 const marker = computed<{ status: Status; label?: string }>(() => {
   const e = props.entry;
   if (e.kind === 'error') return { status: 'danger', label: 'Error' };
-  if (e.decision === 'deny') return { status: 'danger', label: 'Bloqueado' };
-  if (e.decision === 'escalate') return { status: 'danger', label: 'Escalado' };
-  if (e.kind === 'tool' && e.data?.ok === false) return { status: 'danger', label: 'Falló' };
-  if (e.kind === 'policy' && e.decision === 'approve') return { status: 'warning', label: 'Pendiente de aprobación' };
+  if (e.decision === 'deny') return { status: 'danger', label: 'Blocked' };
+  if (e.decision === 'escalate') return { status: 'danger', label: 'Escalated' };
+  if (e.kind === 'tool' && e.data?.ok === false) return { status: 'danger', label: 'Failed' };
+  if (e.kind === 'policy' && e.decision === 'approve') return { status: 'warning', label: 'Pending approval' };
   if (e.kind === 'approval') {
     return e.data?.decision === 'approved'
-      ? { status: 'success', label: 'Aprobado' }
-      : { status: 'neutral', label: 'Rechazado' };
+      ? { status: 'success', label: 'Approved' }
+      : { status: 'neutral', label: 'Rejected' };
   }
   if (e.kind === 'status') {
-    if (/^Resuelto/.test(e.title)) return { status: 'success', label: 'Resuelto' };
-    if (/^Escalado/.test(e.title)) return { status: 'danger', label: 'Escalado' };
+    if (/^Resolved/.test(e.title)) return { status: 'success', label: 'Resolved' };
+    if (/^Escalated/.test(e.title)) return { status: 'danger', label: 'Escalated' };
   }
   return { status: 'neutral' };
 });
@@ -49,11 +49,11 @@ const tokens = computed(() => {
   if (inputTokens == null && outputTokens == null) return null;
   return {
     total: `${formatInt((inputTokens ?? 0) + (outputTokens ?? 0))} tokens`,
-    title: `${formatInt(inputTokens)} de entrada · ${formatInt(outputTokens)} de salida`,
+    title: `${formatInt(inputTokens)} input · ${formatInt(outputTokens)} output`,
   };
 });
 
-/** Acción, decisión y ejecución: solo en pasos que pasan por la política. */
+/** Action, decision and execution: only on steps that go through the policy. */
 const policy = computed(() => {
   const e = props.entry;
   if (isLlm.value) return null;
@@ -85,7 +85,7 @@ const hasDetail = computed(() => !!text.value || longOutput.value || hasData.val
   <TimelineItem
     :status="marker.status"
     :status-label="marker.label"
-    :title="sinPartir(entry.title)"
+    :title="noBreak(entry.title)"
     :time="entry.at"
   >
     <template v-if="actor" #aside>
@@ -103,8 +103,8 @@ const hasDetail = computed(() => !!text.value || longOutput.value || hasData.val
       <template v-else-if="policy">
         <span v-if="policy.tool" class="trace__mono">{{ policy.tool }}</span>
         <Badge v-if="policy.decision" :variant="policy.decision.variant" :label="policy.decision.label" />
-        <span v-if="policy.executed === true">Ejecutada</span>
-        <span v-else-if="policy.executed === false" class="trace__not-executed">No ejecutada</span>
+        <span v-if="policy.executed === true">Executed</span>
+        <span v-else-if="policy.executed === false" class="trace__not-executed">Not executed</span>
       </template>
     </template>
 
@@ -122,11 +122,11 @@ const hasDetail = computed(() => !!text.value || longOutput.value || hasData.val
               stroke-linejoin="round"
             />
           </svg>
-          Detalles
+          Details
         </summary>
         <div class="fold__body">
-          <CodeBlock v-if="longOutput" :code="entry.detail ?? ''" label="Salida" max-height="240px" wrap />
-          <CodeBlock v-if="hasData" :code="toJson(entry.data)" label="Datos" max-height="240px" />
+          <CodeBlock v-if="longOutput" :code="entry.detail ?? ''" label="Output" max-height="240px" wrap />
+          <CodeBlock v-if="hasData" :code="toJson(entry.data)" label="Data" max-height="240px" />
         </div>
       </details>
     </template>

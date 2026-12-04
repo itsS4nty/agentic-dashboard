@@ -1,4 +1,4 @@
-/** Bus de eventos síncrono. Un suscriptor que falla no afecta a los demás. */
+/** Synchronous event bus. A failing subscriber does not affect the others. */
 import type { EventBus, PlatformEvent } from './contracts.ts';
 
 export function createEventBus(): EventBus {
@@ -10,7 +10,7 @@ export function createEventBus(): EventBus {
         try {
           listener(event);
         } catch (err) {
-          console.error('[eventos] Error en un suscriptor:', err);
+          console.error('[events] Error in a subscriber:', err);
         }
       }
     },

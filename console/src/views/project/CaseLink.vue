@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Enlace a un caso: abre la pestaña Casos (evento global `open-case`). Sin `label` muestra el ID
- * en mono. API conservada: `caseId`, `label`.
+ * Link to a case: opens the Cases tab (global `open-case` event). Without `label` it shows the ID
+ * in mono. API kept: `caseId`, `label`.
  */
 import { openCase } from './format.ts';
 
@@ -14,7 +14,7 @@ defineProps<{ caseId?: string; label?: string }>();
     type="button"
     class="case-link"
     :class="{ 'case-link--id': !label }"
-    :title="`Abrir el caso ${caseId}`"
+    :title="`Open case ${caseId}`"
     @click.stop="openCase(caseId)"
   >
     <span class="case-link__text">{{ label ?? caseId }}</span>
@@ -22,7 +22,7 @@ defineProps<{ caseId?: string; label?: string }>();
       <path d="M4.5 3h4.5v4.5M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </button>
-  <span v-else class="case-link-none" aria-label="Sin caso">—</span>
+  <span v-else class="case-link-none" aria-label="No case">—</span>
 </template>
 
 <style scoped>

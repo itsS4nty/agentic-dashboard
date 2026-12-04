@@ -1,16 +1,16 @@
 /**
- * Secretos del proyecto de código (el token de GitHub) y limpieza de textos.
+ * Secrets of the code project (the GitHub token) and text clean-up.
  *
- * El token solo vive en `process.env` y en memoria. Todo texto que salga de git, de los tests o de
- * la API de GitHub hacia trazas, notificaciones, snapshots o el modelo pasa antes por `redact`, y
- * los procesos hijos (git, tests) reciben un entorno sin variables con secretos.
+ * The token only lives in `process.env` and in memory. Any text going from git, the tests or the
+ * GitHub API to traces, notifications, snapshots or the model goes through `redact` first, and
+ * child processes (git, tests) get an environment without variables holding secrets.
  */
 import { Buffer } from 'node:buffer';
 
-const HIDDEN = '[oculto]';
+const HIDDEN = '[hidden]';
 const secrets = new Set<string>();
 
-/** Registra un secreto para ocultarlo, junto con sus formas codificadas habituales. */
+/** Registers a secret to be hidden, along with its usual encoded forms. */
 export function registerSecret(value: string | undefined): void {
   const secret = value?.trim();
   if (!secret || secret.length < 6) return;
@@ -20,11 +20,11 @@ export function registerSecret(value: string | undefined): void {
   secrets.add(Buffer.from(secret).toString('base64'));
 }
 
-/** Oculta los secretos registrados, cabeceras de autorización y tokens con forma de GitHub. */
+/** Hides registered secrets, authorisation headers and GitHub-shaped tokens. */
 export function redact(text: string): string {
   if (!text) return text;
   let out = text;
-  // Los más largos primero, para no dejar restos de una forma codificada.
+  // Longest first, so no leftovers of an encoded form remain.
   for (const secret of [...secrets].sort((a, b) => b.length - a.length)) out = out.split(secret).join(HIDDEN);
   return out
     .replace(/(authorization:\s*(?:basic|bearer|token)\s+)[^\s'"]+/gi, `$1${HIDDEN}`)
@@ -36,8 +36,8 @@ export function redact(text: string): string {
 const SECRET_ENV_NAME = /TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL/i;
 
 /**
- * Copia del entorno sin variables con secretos, para los procesos hijos (git y tests). El código que
- * ejecutan los tests lo escribe un agente: no debe poder leer ni el token de GitHub ni otras claves.
+ * Copy of the environment without variables holding secrets, for child processes (git and tests).
+ * The code the tests run is written by an agent: it must not be able to read the GitHub token or other keys.
  */
 export function childEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};

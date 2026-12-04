@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Consola de agentes</title>
+    <title>Agent console</title>
     <script>
-      // Tema guardado antes del primer pintado (misma clave y valores que src/ui/theme.ts): sin parpadeo.
+      // Saved theme before the first paint (same key and values as src/ui/theme.ts): no flicker.
       try {
-        var tema = localStorage.getItem('consola.tema');
-        if (tema === 'light' || tema === 'dark') document.documentElement.setAttribute('data-theme', tema);
+        var theme = localStorage.getItem('console.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {}
     </script>
   </head>

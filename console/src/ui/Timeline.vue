@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Lista vertical con línea de 1px que une los marcadores de sus `TimelineItem`. */
+/** Vertical list with a 1px line joining the markers of its `TimelineItem`s. */
 withDefaults(defineProps<{ ariaLabel?: string }>(), { ariaLabel: undefined });
 </script>
 

@@ -1,9 +1,9 @@
 /**
- * Carga el snapshot de un proyecto y lo mantiene al día.
+ * Loads a project's snapshot and keeps it up to date.
  *
- * Pide `api.project(id)` al montar y cada vez que cambian `live.projectVersion[id]`
- * (evento `project.changed`) o `live.resetCount` (reinicio de la demo). Si llegan
- * varios cambios mientras hay una petición en vuelo, se agrupan en una sola recarga.
+ * Calls `api.project(id)` on mount and every time `live.projectVersion[id]`
+ * (`project.changed` event) or `live.resetCount` (demo reset) changes. If several
+ * changes arrive while a request is in flight, they are batched into a single reload.
  */
 import { onMounted, ref, shallowRef, watch, type Ref } from 'vue';
 import { api } from '../../api.ts';

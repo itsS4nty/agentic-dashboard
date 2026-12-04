@@ -1,9 +1,9 @@
 import type { ProjectModule } from '../platform/contracts.ts';
-import { dispositivo } from './dispositivo/index.ts';
-import { bugs } from './bugs/index.ts';
-import { facturas } from './facturas/index.ts';
-import { soporte } from './soporte/index.ts';
-import { plataforma } from './plataforma/index.ts';
+import { devicesProject } from './devices/index.ts';
+import { bugsProject } from './bugs/index.ts';
+import { invoicesProject } from './invoices/index.ts';
+import { supportProject } from './support/index.ts';
+import { platformProject } from './platform/index.ts';
 
-/** Orden de registro. Añadir un proyecto nuevo es añadirlo aquí. */
-export const allProjects: ProjectModule[] = [dispositivo, bugs, facturas, soporte, plataforma];
+/** Registration order. Adding a new project means adding it here. */
+export const allProjects: ProjectModule[] = [devicesProject, bugsProject, invoicesProject, supportProject, platformProject];

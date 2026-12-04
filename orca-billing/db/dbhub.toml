@@ -1,0 +1,23 @@
+# Connection the agents use to read the billing data.
+#
+# It uses the "agent" user, which only has SELECT permission in the database, and the connector is
+# also declared read-only. Two locks, not one: if someone changes the agent's instructions, it still
+# cannot write.
+#
+# This is a local demo database: the password is here on purpose. With real data,
+# keep it out of here.
+
+[[sources]]
+id = "billing"
+dsn = "postgres://agent:agent@localhost:5434/billing?sslmode=disable"
+query_timeout = 30
+
+[[tools]]
+name = "execute_sql"
+source = "billing"
+readonly = true
+max_rows = 1000
+
+[[tools]]
+name = "search_objects"
+source = "billing"

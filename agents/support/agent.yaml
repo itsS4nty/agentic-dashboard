@@ -1,0 +1,20 @@
+id: support
+name: Support agent
+description: Handles the shops' ticket inbox. Classifies, drafts replies and escalates anything sensitive to a person.
+version: 1
+project: support
+tier: fast             # high-volume work: fast, cheap model
+max_turns: 8
+budget:
+  tokens_per_case: 60000
+  usd_per_case: 0.10
+tools:
+  - support_get_ticket
+  - support_lookup_customer
+  - support_classify_ticket
+  - support_draft_reply
+  - support_send_reply        # goes through human approval
+  - support_escalate_ticket
+  - support_flag_suspicious
+  - support_issue_credit      # available, but the policy decides: approval or block
+owner: Customer support

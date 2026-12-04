@@ -1,7 +1,7 @@
 /**
- * Catálogo compartido de datos casi estáticos: políticas (con el directorio de
- * clientes), manifiestos de agentes y reglas. Se carga una vez y se mantiene al
- * día con los eventos de `live`.
+ * Shared catalogue of near-static data: policies (with the customer directory),
+ * agent manifests and rules. Loaded once and kept up to date
+ * with the `live` events.
  */
 import { reactive, watch } from 'vue';
 import type {
@@ -85,7 +85,7 @@ watch(
   },
 );
 
-// ── Directorio ──────────────────────────────────────────
+// ── Directory ───────────────────────────────────────────
 
 export function clients(): Client[] {
   return catalog.policies?.clients ?? [];
@@ -104,7 +104,7 @@ function findSite(siteId: string) {
   return undefined;
 }
 
-/** "Panaderías Horno Real · Centro · DAT-01"; sin ámbito, "Global". */
+/** "Panaderías Horno Real · Centro · PAY-01"; with no scope, "Global". */
 export function describeScope(scope: Scope | undefined): string {
   if (!scope) return 'Global';
   const parts: string[] = [];
@@ -116,13 +116,13 @@ export function describeScope(scope: Scope | undefined): string {
   return parts.length ? parts.join(' · ') : 'Global';
 }
 
-// ── Proyectos y agentes ─────────────────────────────────
+// ── Projects and agents ─────────────────────────────────
 
 const PROJECT_LABEL: Record<string, string> = {
-  dispositivo: 'Dispositivos',
-  bugs: 'Código',
-  facturas: 'Facturas',
-  soporte: 'Soporte',
+  devices: 'Devices',
+  bugs: 'Code',
+  invoices: 'Invoices',
+  support: 'Support',
 };
 
 export function projectName(projectId: string | undefined): string {
@@ -130,18 +130,18 @@ export function projectName(projectId: string | undefined): string {
   return PROJECT_LABEL[projectId] ?? live.status?.projects.find((p) => p.id === projectId)?.name ?? projectId;
 }
 
-/** Orden de proyectos: el de registro en el servidor, con los conocidos como respaldo. */
+/** Project order: the registration order on the server, with the known ones as a fallback. */
 export function projectOrder(): string[] {
   const fromServer = live.status?.projects.map((p) => p.id) ?? [];
   return [...new Set([...fromServer, ...Object.keys(PROJECT_LABEL)])];
 }
 
 export function agentName(agentId: string | undefined): string {
-  if (!agentId) return 'IA';
+  if (!agentId) return 'AI';
   return catalog.agents.find((a) => a.id === agentId)?.name ?? agentId;
 }
 
-// ── Políticas ───────────────────────────────────────────
+// ── Policies ────────────────────────────────────────────
 
 export function actionPolicy(action: string): ActionPolicy | undefined {
   return catalog.policies?.config.actions.find((a) => a.action === action);
@@ -151,7 +151,7 @@ export function actionRisk(action: string): RiskClass | undefined {
   return catalog.policies?.actions.find((a) => a.name === action)?.risk;
 }
 
-/** Techo por defecto de una acción, aunque no esté en policies.yaml. */
+/** Default ceiling of an action, even if it is not in policies.yaml. */
 export function defaultLevel(action: string): { level: AutonomyLevel; configured: boolean } {
   const policy = actionPolicy(action);
   if (policy) return { level: policy.level, configured: true };

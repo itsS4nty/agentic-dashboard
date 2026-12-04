@@ -1,4 +1,4 @@
-/** Motor de reglas deterministas: eventos de dominio → reglas suscritas, en serie. */
+/** Deterministic rule engine: domain events → subscribed rules, one after another. */
 import type { DomainEvent, PlatformApi, Rule, RuleEngine } from './contracts.ts';
 import { nowIso } from './util.ts';
 
@@ -21,7 +21,7 @@ export function createRuleEngine(platform: PlatformApi): RuleEngine {
         try {
           await rule.handle(event, platform);
         } catch (err) {
-          console.error(`[reglas] La regla ${rule.id} ha fallado con el evento ${name}:`, err);
+          console.error(`[rules] Rule ${rule.id} failed on event ${name}:`, err);
         }
       }
     },

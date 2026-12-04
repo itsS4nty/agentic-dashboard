@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Pestañas con subrayado de 2px en la activa. `items: { id, label, count? }[]`, `modelValue` (id
- * activo). Con `hrefFor` son enlaces de navegación (`nav` + `aria-current="page"`); sin él, un
- * `tablist` accesible con flechas, Inicio y Fin. Emite `update:modelValue` al elegir.
- * `alignText` (true) desplaza la tira para que el texto de la primera pestaña quede alineado con
- * el contenido del contenedor.
+ * Tabs with a 2px underline on the active one. `items: { id, label, count? }[]`, `modelValue`
+ * (active id). With `hrefFor` they are navigation links (`nav` + `aria-current="page"`); without it,
+ * an accessible `tablist` with arrows, Home and End. Emits `update:modelValue` on selection.
+ * `alignText` (true) shifts the strip so that the text of the first tab lines up with the
+ * container's content.
  */
 import { nextTick, onMounted, ref, watch } from 'vue';
 import type { TabItem } from './types.ts';
@@ -19,7 +19,7 @@ const props = withDefaults(
   }>(),
   {
     hrefFor: undefined,
-    ariaLabel: 'Secciones',
+    ariaLabel: 'Sections',
     alignText: true,
   },
 );

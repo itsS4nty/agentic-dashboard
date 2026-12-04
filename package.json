@@ -1,8 +1,8 @@
 {
-  "name": "agentes-demo",
+  "name": "agents-demo",
   "private": true,
   "version": "0.1.0",
-  "description": "Demo local de una plataforma de agentes con dial de autonomía, reglas, aprobaciones y trazas.",
+  "description": "Local demo of an agent platform with an autonomy dial, rules, approvals and traces.",
   "type": "module",
   "engines": {
     "node": ">=22.12"

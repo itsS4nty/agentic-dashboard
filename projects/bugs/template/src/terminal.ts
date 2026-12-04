@@ -1,10 +1,10 @@
 /**
- * Máquina de estados del terminal de pago.
+ * State machine of the payment terminal.
  *
- *   idle ──charge()──▶ processing ──respuesta del lector──▶ idle
+ *   idle ──charge()──▶ processing ──reader response──▶ idle
  *
- * Solo hay un cobro a la vez: mientras el terminal está en `processing`, cualquier
- * cobro nuevo se rechaza con "Terminal ocupado".
+ * There is only one payment at a time: while the terminal is in `processing`, any new
+ * payment is rejected with "Terminal busy".
  */
 import type { AuthorizationResponse, PaymentDevice } from './protocol.ts';
 
@@ -22,7 +22,7 @@ export type ChargeResult =
   | { status: 'timeout'; transactionId: string; amountCents: number };
 
 export interface TerminalOptions {
-  /** Tiempo máximo de espera de la respuesta del lector, en milisegundos. */
+  /** Maximum wait for the reader response (timeout), in milliseconds. */
   timeoutMs?: number;
 }
 
@@ -30,7 +30,7 @@ export const DEFAULT_TIMEOUT_MS = 30_000;
 
 export class TerminalBusyError extends Error {
   constructor() {
-    super('Terminal ocupado');
+    super('Terminal busy');
     this.name = 'TerminalBusyError';
   }
 }
@@ -62,7 +62,7 @@ export class PaymentTerminal {
       throw new TerminalBusyError();
     }
     if (!Number.isInteger(amountCents) || amountCents <= 0) {
-      throw new RangeError(`Importe no válido: ${amountCents}`);
+      throw new RangeError(`Invalid amount: ${amountCents}`);
     }
 
     const transaction: PendingTransaction = {
@@ -85,7 +85,7 @@ export class PaymentTerminal {
     }
 
     if (response === TIMEOUT) {
-      // El lector no ha contestado a tiempo: se anula la operación en el dispositivo.
+      // The reader did not answer in time: cancel the operation on the device.
       this.device.cancel(transaction.id);
       return { status: 'timeout', transactionId: transaction.id, amountCents };
     }
@@ -96,7 +96,7 @@ export class PaymentTerminal {
         status: 'declined',
         transactionId: transaction.id,
         amountCents,
-        reason: response.reason ?? 'Operación denegada',
+        reason: response.reason ?? 'Payment declined',
       };
     }
     return {
@@ -107,7 +107,7 @@ export class PaymentTerminal {
     };
   }
 
-  /** Vuelve a `idle` y olvida la transacción en curso. */
+  /** Goes back to `idle` and forgets the transaction in progress. */
   private finish(): void {
     this.currentState = 'idle';
     this.pending = null;

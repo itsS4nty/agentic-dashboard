@@ -1,0 +1,1014 @@
+{
+  "period": "2026-09",
+  "invoices": [
+    {
+      "id": "inv-01",
+      "number": "INV-2026-0412",
+      "clientId": "horno-real",
+      "siteId": "hr-centro",
+      "date": "2026-09-02",
+      "dueDate": "2026-10-02",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 10,
+          "unitPrice": 32,
+          "vatRate": 21,
+          "total": 320
+        },
+        {
+          "description": "Allergen labels (roll of 1,000)",
+          "sku": "LBL-ALG",
+          "qty": 4,
+          "unitPrice": 14.5,
+          "vatRate": 21,
+          "total": 58
+        }
+      ],
+      "subtotal": 378,
+      "vatTotal": 79.38,
+      "total": 457.38
+    },
+    {
+      "id": "inv-02",
+      "number": "INV-2026-0413",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-getafe",
+      "date": "2026-09-02",
+      "dueDate": "2026-10-02",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 6,
+          "unitPrice": 31.5,
+          "vatRate": 21,
+          "total": 189
+        }
+      ],
+      "subtotal": 189,
+      "vatTotal": 39.69,
+      "total": 228.69
+    },
+    {
+      "id": "inv-03",
+      "number": "INV-2026-0414",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-gracia",
+      "date": "2026-09-03",
+      "dueDate": "2026-09-18",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 5,
+          "unitPrice": 34,
+          "vatRate": 21,
+          "total": 170
+        },
+        {
+          "description": "Allergen labels (roll of 1,000)",
+          "sku": "LBL-ALG",
+          "qty": 2,
+          "unitPrice": 15,
+          "vatRate": 21,
+          "total": 30
+        }
+      ],
+      "subtotal": 200,
+      "vatTotal": 42,
+      "total": 224
+    },
+    {
+      "id": "inv-04",
+      "number": "INV-2026-0415",
+      "clientId": "horno-real",
+      "siteId": "hr-ruzafa",
+      "date": "2026-09-04",
+      "dueDate": "2026-10-04",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Technician visit",
+      "lines": [
+        {
+          "description": "Out-of-contract technician visit · cash drawer replacement",
+          "sku": "VIS-TECH",
+          "qty": 1,
+          "unitPrice": 65,
+          "vatRate": 21,
+          "total": 65
+        }
+      ],
+      "subtotal": 65,
+      "vatTotal": 13.65,
+      "total": 78.65
+    },
+    {
+      "id": "inv-05",
+      "number": "INV-2026-0416",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-alcala",
+      "date": "2026-09-05",
+      "dueDate": "2026-10-05",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Equipment supply",
+      "lines": [
+        {
+          "description": "Thermal receipt printer",
+          "sku": "HW-PRN",
+          "qty": 1,
+          "unitPrice": 145,
+          "vatRate": 21,
+          "total": 145
+        }
+      ],
+      "subtotal": 145,
+      "vatTotal": 30.45,
+      "total": 175.45
+    },
+    {
+      "id": "inv-06",
+      "number": "INV-2026-0417",
+      "clientId": "horno-real",
+      "siteId": "hr-campanar",
+      "date": "2026-09-08",
+      "dueDate": "2026-10-08",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Payment terminal replacement",
+      "lines": [
+        {
+          "description": "Android payment terminal with printer",
+          "sku": "HW-PAY",
+          "qty": 2,
+          "unitPrice": 329,
+          "vatRate": 21,
+          "total": 658
+        }
+      ],
+      "subtotal": 658,
+      "vatTotal": 138.18,
+      "total": 796.18
+    },
+    {
+      "id": "inv-07",
+      "number": "INV-2026-0418",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-poblenou",
+      "date": "2026-09-08",
+      "dueDate": "2026-09-23",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Payment terminal replacement",
+      "lines": [
+        {
+          "description": "Android payment terminal with printer",
+          "sku": "HW-PAY",
+          "qty": 3,
+          "unitPrice": 299,
+          "vatRate": 21,
+          "total": 897
+        },
+        {
+          "description": "20% commercial discount",
+          "sku": "DISC",
+          "qty": 1,
+          "unitPrice": -179.4,
+          "vatRate": 21,
+          "total": -179.4
+        }
+      ],
+      "subtotal": 717.6,
+      "vatTotal": 150.7,
+      "total": 868.3,
+      "notes": "20% discount applied at the shop manager's request because of the payment terminal outages in August. According to the sales representative it was agreed by telephone with management; there is no written record."
+    },
+    {
+      "id": "inv-08",
+      "number": "INV-2026-0419",
+      "clientId": "horno-real",
+      "siteId": "hr-cabanyal",
+      "date": "2026-09-09",
+      "dueDate": "2026-10-09",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 4,
+          "unitPrice": 32,
+          "vatRate": 21,
+          "total": 128
+        }
+      ],
+      "subtotal": 128,
+      "vatTotal": 26.88,
+      "total": 154.88
+    },
+    {
+      "id": "inv-09",
+      "number": "INV-2026-0420",
+      "clientId": "horno-real",
+      "siteId": "hr-benimaclet",
+      "date": "2026-09-11",
+      "dueDate": "2026-10-11",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Staff training",
+      "lines": [
+        {
+          "description": "On-site training · new till staff",
+          "sku": "TRN-HR",
+          "qty": 3,
+          "unitPrice": 45,
+          "vatRate": 21,
+          "total": 135
+        }
+      ],
+      "subtotal": 135,
+      "vatTotal": 28.35,
+      "total": 163.35
+    },
+    {
+      "id": "inv-10",
+      "number": "INV-2026-0421",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-sants",
+      "date": "2026-09-12",
+      "dueDate": "2026-09-27",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Technician visit",
+      "lines": [
+        {
+          "description": "Out-of-contract technician visit · router offline after building work on the premises",
+          "sku": "VIS-TECH",
+          "qty": 1,
+          "unitPrice": 70,
+          "vatRate": 21,
+          "total": 70
+        }
+      ],
+      "subtotal": 70,
+      "vatTotal": 14.7,
+      "total": 84.7
+    },
+    {
+      "id": "inv-11",
+      "number": "INV-2026-0422",
+      "clientId": "horno-real",
+      "siteId": "hr-patraix",
+      "date": "2026-09-15",
+      "dueDate": "2026-10-15",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Equipment and consumables supply",
+      "lines": [
+        {
+          "description": "Thermal receipt printer",
+          "sku": "HW-PRN",
+          "qty": 1,
+          "unitPrice": 149,
+          "vatRate": 21,
+          "total": 149
+        },
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 2,
+          "unitPrice": 32,
+          "vatRate": 21,
+          "total": 64
+        }
+      ],
+      "subtotal": 213,
+      "vatTotal": 44.73,
+      "total": 257.73
+    },
+    {
+      "id": "inv-12",
+      "number": "INV-2026-0423",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-getafe",
+      "date": "2026-09-16",
+      "dueDate": "2026-10-16",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Staff training",
+      "lines": [
+        {
+          "description": "On-site training · loyalty module",
+          "sku": "TRN-HR",
+          "qty": 4,
+          "unitPrice": 42,
+          "vatRate": 21,
+          "total": 168
+        }
+      ],
+      "subtotal": 168,
+      "vatTotal": 35.28,
+      "total": 203.28
+    },
+    {
+      "id": "inv-13",
+      "number": "INV-2026-0424",
+      "clientId": "horno-real",
+      "siteId": "hr-centro",
+      "date": "2026-09-18",
+      "dueDate": "2026-10-18",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Equipment supply",
+      "lines": [
+        {
+          "description": "Thermal receipt printer · second checkout point",
+          "sku": "HW-PRN",
+          "qty": 2,
+          "unitPrice": 149,
+          "vatRate": 21,
+          "total": 298
+        }
+      ],
+      "subtotal": 298,
+      "vatTotal": 62.58,
+      "total": 360.58
+    },
+    {
+      "id": "inv-14",
+      "number": "INV-2026-0425",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-gracia",
+      "date": "2026-09-22",
+      "dueDate": "2026-10-07",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "Allergen labels (roll of 1,000)",
+          "sku": "LBL-ALG",
+          "qty": 6,
+          "unitPrice": 15,
+          "vatRate": 21,
+          "total": 90
+        }
+      ],
+      "subtotal": 90,
+      "vatTotal": 18.9,
+      "total": 108.9
+    },
+    {
+      "id": "inv-15",
+      "number": "INV-2026-0426",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-mostoles",
+      "date": "2026-09-23",
+      "dueDate": "2026-10-23",
+      "status": "issued",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 3,
+          "unitPrice": 31.5,
+          "vatRate": 21,
+          "total": 94.5
+        }
+      ],
+      "subtotal": 94.5,
+      "vatTotal": 19.85,
+      "total": 114.35
+    },
+    {
+      "id": "inv-16",
+      "number": "DRAFT-2609-01",
+      "clientId": "horno-real",
+      "siteId": "hr-patraix",
+      "date": "2026-09-24",
+      "dueDate": "2026-10-24",
+      "status": "draft",
+      "recurring": false,
+      "concept": "Staff training",
+      "lines": [
+        {
+          "description": "On-site training · shop opening",
+          "sku": "TRN-HR",
+          "qty": 8,
+          "unitPrice": 45,
+          "vatRate": 10,
+          "total": 360
+        }
+      ],
+      "subtotal": 360,
+      "vatTotal": 36,
+      "total": 396
+    },
+    {
+      "id": "inv-17",
+      "number": "DRAFT-2609-02",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-mostoles",
+      "date": "2026-09-26",
+      "dueDate": "2026-10-26",
+      "status": "draft",
+      "recurring": false,
+      "concept": "Consumables order",
+      "lines": [
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 4,
+          "unitPrice": 31.5,
+          "vatRate": 21,
+          "total": 126
+        },
+        {
+          "description": "80 mm thermal paper (box of 50 rolls)",
+          "sku": "PAP-THM",
+          "qty": 4,
+          "unitPrice": 31.5,
+          "vatRate": 21,
+          "total": 126
+        }
+      ],
+      "subtotal": 252,
+      "vatTotal": 52.92,
+      "total": 304.92
+    },
+    {
+      "id": "inv-18",
+      "number": "DRAFT-2609-03",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-alcala",
+      "date": "2026-09-29",
+      "dueDate": "2026-10-29",
+      "status": "draft",
+      "recurring": false,
+      "concept": "Technician visits",
+      "lines": [
+        {
+          "description": "Out-of-contract technician visit · barcode reader replacement",
+          "sku": "VIS-TECH",
+          "qty": 1,
+          "unitPrice": 60,
+          "vatRate": 21,
+          "total": 60
+        },
+        {
+          "description": "Convection oven and proofing chamber inspection (2 visits)",
+          "sku": "VIS-TECH",
+          "qty": 2,
+          "unitPrice": 60,
+          "vatRate": 21,
+          "total": 120
+        }
+      ],
+      "subtotal": 180,
+      "vatTotal": 37.8,
+      "total": 217.8
+    },
+    {
+      "id": "inv-19",
+      "number": "DRAFT-2609-04",
+      "clientId": "horno-real",
+      "siteId": "hr-centro",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "Bakehouse and production module licence · September 2026",
+          "sku": "LIC-BKH",
+          "qty": 1,
+          "unitPrice": 59,
+          "vatRate": 21,
+          "total": 59
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 140,
+      "vatTotal": 29.4,
+      "total": 169.4
+    },
+    {
+      "id": "inv-20",
+      "number": "DRAFT-2609-05",
+      "clientId": "horno-real",
+      "siteId": "hr-ruzafa",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 81,
+      "vatTotal": 17.01,
+      "total": 98.01
+    },
+    {
+      "id": "inv-21",
+      "number": "DRAFT-2609-06",
+      "clientId": "horno-real",
+      "siteId": "hr-campanar",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 81,
+      "vatTotal": 17.01,
+      "total": 98.01
+    },
+    {
+      "id": "inv-22",
+      "number": "DRAFT-2609-07",
+      "clientId": "horno-real",
+      "siteId": "hr-benimaclet",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 81,
+      "vatTotal": 17.01,
+      "total": 98.01
+    },
+    {
+      "id": "inv-23",
+      "number": "DRAFT-2609-08",
+      "clientId": "horno-real",
+      "siteId": "hr-cabanyal",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 81,
+      "vatTotal": 17.01,
+      "total": 98.01
+    },
+    {
+      "id": "inv-24",
+      "number": "DRAFT-2609-09",
+      "clientId": "horno-real",
+      "siteId": "hr-patraix",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 39,
+          "vatRate": 21,
+          "total": 39
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 24,
+          "vatRate": 21,
+          "total": 24
+        },
+        {
+          "description": "7-day premium support · September 2026",
+          "sku": "SUP-PRE",
+          "qty": 1,
+          "unitPrice": 18,
+          "vatRate": 21,
+          "total": 18
+        }
+      ],
+      "subtotal": 81,
+      "vatTotal": 17.01,
+      "total": 98.01
+    },
+    {
+      "id": "inv-25",
+      "number": "DRAFT-2609-10",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-gracia",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-15",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 42,
+          "vatRate": 21,
+          "total": 42
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 26,
+          "vatRate": 21,
+          "total": 26
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        },
+        {
+          "description": "4G backup connectivity · September 2026",
+          "sku": "CON-4G",
+          "qty": 1,
+          "unitPrice": 13,
+          "vatRate": 21,
+          "total": 13
+        }
+      ],
+      "subtotal": 93,
+      "vatTotal": 19.53,
+      "total": 112.53
+    },
+    {
+      "id": "inv-26",
+      "number": "DRAFT-2609-11",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-sants",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-15",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 42,
+          "vatRate": 21,
+          "total": 42
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 26,
+          "vatRate": 21,
+          "total": 26
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        }
+      ],
+      "subtotal": 80,
+      "vatTotal": 16.8,
+      "total": 96.8
+    },
+    {
+      "id": "inv-27",
+      "number": "DRAFT-2609-12",
+      "clientId": "forn-del-barri",
+      "siteId": "fb-poblenou",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-15",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 42,
+          "vatRate": 21,
+          "total": 42
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 26,
+          "vatRate": 21,
+          "total": 26
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        },
+        {
+          "description": "4G backup connectivity · September 2026",
+          "sku": "CON-4G",
+          "qty": 1,
+          "unitPrice": 13,
+          "vatRate": 21,
+          "total": 13
+        }
+      ],
+      "subtotal": 93,
+      "vatTotal": 19.53,
+      "total": 112.53
+    },
+    {
+      "id": "inv-28",
+      "number": "DRAFT-2609-13",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-alcala",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 40,
+          "vatRate": 21,
+          "total": 40
+        },
+        {
+          "description": "Loyalty module licence · September 2026",
+          "sku": "LIC-LOY",
+          "qty": 1,
+          "unitPrice": 19,
+          "vatRate": 21,
+          "total": 19
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 25,
+          "vatRate": 21,
+          "total": 25
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        }
+      ],
+      "subtotal": 96,
+      "vatTotal": 20.16,
+      "total": 116.16
+    },
+    {
+      "id": "inv-29",
+      "number": "DRAFT-2609-14",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-getafe",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 40,
+          "vatRate": 21,
+          "total": 40
+        },
+        {
+          "description": "Loyalty module licence · September 2026",
+          "sku": "LIC-LOY",
+          "qty": 1,
+          "unitPrice": 19,
+          "vatRate": 21,
+          "total": 19
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 25,
+          "vatRate": 21,
+          "total": 25
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        }
+      ],
+      "subtotal": 96,
+      "vatTotal": 20.16,
+      "total": 116.16
+    },
+    {
+      "id": "inv-30",
+      "number": "DRAFT-2609-15",
+      "clientId": "pan-de-pueblo",
+      "siteId": "pp-mostoles",
+      "date": "2026-09-30",
+      "dueDate": "2026-10-30",
+      "status": "draft",
+      "recurring": true,
+      "concept": "Monthly fee September 2026",
+      "lines": [
+        {
+          "description": "POS software licence · September 2026",
+          "sku": "LIC-POS",
+          "qty": 1,
+          "unitPrice": 40,
+          "vatRate": 21,
+          "total": 40
+        },
+        {
+          "description": "Loyalty module licence · September 2026",
+          "sku": "LIC-LOY",
+          "qty": 1,
+          "unitPrice": 19,
+          "vatRate": 21,
+          "total": 19
+        },
+        {
+          "description": "POS equipment maintenance · September 2026",
+          "sku": "MNT-POS",
+          "qty": 1,
+          "unitPrice": 25,
+          "vatRate": 21,
+          "total": 25
+        },
+        {
+          "description": "Standard weekday support · September 2026",
+          "sku": "SUP-STD",
+          "qty": 1,
+          "unitPrice": 12,
+          "vatRate": 21,
+          "total": 12
+        }
+      ],
+      "subtotal": 96,
+      "vatTotal": 20.16,
+      "total": 116.16
+    }
+  ]
+}

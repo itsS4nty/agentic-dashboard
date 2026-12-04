@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Pares etiqueta/valor en un `dl`. `items: { label, value?, mono?, slot? }[]`: el valor puede
- * sustituirse con el slot que nombre `slot`. `layout`: rows (etiqueta a la izquierda, por defecto)
- * o stacked (etiqueta encima, en columnas que se reparten el ancho).
- * Slot default para pares a mano: `<dt>`/`<dd>` en rows; `<div><dt/><dd/></div>` en stacked.
+ * Label/value pairs in a `dl`. `items: { label, value?, mono?, slot? }[]`: the value can be
+ * replaced with the slot named by `slot`. `layout`: rows (label on the left, default)
+ * or stacked (label on top, in columns that share the width).
+ * Default slot for hand-written pairs: `<dt>`/`<dd>` in rows; `<div><dt/><dd/></div>` in stacked.
  */
 import type { KeyValueItem } from './types.ts';
 

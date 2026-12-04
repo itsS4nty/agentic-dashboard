@@ -1,5 +1,5 @@
 /**
- * Arranque de la plataforma. Quien arranca registra después los proyectos:
+ * Platform start-up. The caller then registers the projects:
  *   for (const p of allProjects) await platform.projects.register(p)
  */
 import { existsSync, mkdirSync } from 'node:fs';
@@ -30,7 +30,7 @@ function loadEnv(rootDir: string): void {
   try {
     process.loadEnvFile(envPath);
   } catch (err) {
-    console.warn(`[plataforma] No se ha podido leer ${envPath}: ${errorMessage(err)}`);
+    console.warn(`[platform] Could not read ${envPath}: ${errorMessage(err)}`);
   }
 }
 
@@ -42,15 +42,15 @@ function envNumber(name: string): number | undefined {
 }
 
 /**
- * Un caso restaurado en `running` quedó a medias al parar el proceso y ninguna ejecución lo va a
- * retomar: se marca `failed` con una entrada de error, igual que una excepción del runtime.
+ * A case restored as `running` was left half done when the process stopped and no run will pick it
+ * up again: it is marked `failed` with an error entry, just like a runtime exception.
  */
 function failInterruptedRuns(platform: PlatformApi): void {
   for (const record of platform.cases.list({ status: 'running' })) {
     platform.cases.addTimeline(record.id, {
       kind: 'error',
-      title: 'Ejecución interrumpida: el servidor se paró mientras el agente trabajaba',
-      detail: 'Nadie va a retomar esta ejecución. Vuelve a lanzar el escenario o reinicia la demo.',
+      title: 'Run interrupted: the server stopped while the agent was working',
+      detail: 'Nobody will pick this run up again. Launch the scenario again or reset the demo.',
       actor: 'agent',
       agentId: record.agentId,
     });
@@ -70,7 +70,7 @@ export async function createPlatform(opts: CreatePlatformOptions): Promise<Platf
   const models = loadModelsConfig(rootDir);
   if (!inMemory) mkdirSync(dataDir, { recursive: true });
 
-  // Los servicios reciben la plataforma y leen sus dependencias en el momento de usarlas.
+  // Services receive the platform and read their dependencies at the moment of use.
   const platform = { rootDir, dataDir, startedAt: nowIso(), fast } as PlatformAssembly;
   platform.events = createEventBus();
   platform.store = createStore({ filePath: inMemory ? undefined : join(dataDir, 'state.json') });
@@ -95,7 +95,7 @@ export async function createPlatform(opts: CreatePlatformOptions): Promise<Platf
       try {
         await project.reset?.(platform);
       } catch (err) {
-        console.error(`[plataforma] Error al reiniciar el proyecto ${project.id}:`, err);
+        console.error(`[platform] Error while resetting project ${project.id}:`, err);
       }
     }
     platform.events.emit({ type: 'reset' });
@@ -106,7 +106,7 @@ export async function createPlatform(opts: CreatePlatformOptions): Promise<Platf
       try {
         project.stop?.();
       } catch (err) {
-        console.error(`[plataforma] Error al parar el proyecto ${project.id}:`, err);
+        console.error(`[platform] Error while stopping project ${project.id}:`, err);
       }
     }
     await platform.store.flush();

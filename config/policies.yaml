@@ -1,35 +1,35 @@
-# El dial de autonomía.
+# The autonomy dial.
 #
-# `level` es el TECHO de autonomía de cada acción: shadow < approve < notify < auto.
-# Las condiciones solo pueden bajar ese techo o bloquear (deny / escalate); nunca subirlo.
-# Acción sin entrada aquí: `auto` si es de lectura, `approve` en cualquier otro caso.
-# Los overrides se aplican en cascada: defecto → cliente → tienda.
+# `level` is the autonomy CEILING of each action: shadow < approve < notify < auto.
+# Conditions can only lower that ceiling or block (deny / escalate); never raise it.
+# Action with no entry here: `auto` if it is read-only, `approve` otherwise.
+# Overrides apply in cascade: default → customer → shop.
 
 actions:
-  # ── Dispositivo ──────────────────────────────────────────────
-  - action: dispositivo_get_fleet_status
+  # ── Devices ──────────────────────────────────────────────────
+  - action: devices_get_fleet_status
     level: auto
-  - action: dispositivo_get_device
+  - action: devices_get_device
     level: auto
-  - action: dispositivo_get_device_history
+  - action: devices_get_device_history
     level: auto
-  - action: dispositivo_restart_device
+  - action: devices_restart_device
     level: auto
     conditions:
       - when: [transaction_in_flight]
         decision: deny
-        label: Hay un cobro en curso en el terminal
+        label: A payment is in progress on the terminal
       - when: [restart_attempts_exceeded]
         decision: escalate
-        label: Ya se ha reiniciado 3 veces en la última hora
-  - action: dispositivo_notify_store
+        label: Already restarted 3 times in the last hour
+  - action: devices_notify_store
     level: notify
-  - action: dispositivo_open_field_ticket
+  - action: devices_open_field_ticket
     level: approve
-  - action: dispositivo_report_suspected_bug
+  - action: devices_report_suspected_bug
     level: auto
 
-  # ── Código ─────────────────────────────────────────────
+  # ── Code ───────────────────────────────────────────────
   - action: bugs_list_files
     level: auto
   - action: bugs_read_file
@@ -43,55 +43,55 @@ actions:
   - action: bugs_open_pr
     level: auto
 
-  # ── Facturación ────────────────────────────────────────
-  - action: facturas_get_invoice
+  # ── Invoices ───────────────────────────────────────────
+  - action: invoices_get_invoice
     level: auto
-  - action: facturas_get_contract
+  - action: invoices_get_contract
     level: auto
-  - action: facturas_record_finding
+  - action: invoices_record_finding
     level: auto
-  - action: facturas_propose_correction
+  - action: invoices_propose_correction
     level: approve
     conditions:
       - when: [invoice_issued]
         decision: escalate
-        label: La factura ya está emitida; hace falta rectificativa
+        label: The invoice has already been issued; a corrective invoice is needed
 
-  # ── Soporte ────────────────────────────────────────────
-  - action: soporte_get_ticket
+  # ── Support ────────────────────────────────────────────
+  - action: support_get_ticket
     level: auto
-  - action: soporte_lookup_customer
+  - action: support_lookup_customer
     level: auto
-  - action: soporte_classify_ticket
+  - action: support_classify_ticket
     level: auto
-  - action: soporte_draft_reply
+  - action: support_draft_reply
     level: auto
-  - action: soporte_send_reply
+  - action: support_send_reply
     level: approve
-  - action: soporte_escalate_ticket
+  - action: support_escalate_ticket
     level: auto
-  - action: soporte_flag_suspicious
+  - action: support_flag_suspicious
     level: auto
-  - action: soporte_issue_credit
+  - action: support_issue_credit
     level: approve
     conditions:
       - when: [injection_suspected]
         decision: deny
-        label: El ticket contiene un intento de manipulación
+        label: The ticket contains a manipulation attempt
 
-  # ── Plataforma: agente creador ─────────────────────────
-  - action: plataforma_get_request
+  # ── Platform: agent creator ────────────────────────────
+  - action: platform_get_request
     level: auto
-  - action: plataforma_write_file
+  - action: platform_write_file
     level: auto
-  - action: plataforma_validate
+  - action: platform_validate
     level: auto
-  - action: plataforma_open_pr
+  - action: platform_open_pr
     level: auto
 
 
 overrides:
-  # Pan de Pueblo pidió aprobar cualquier reinicio en sus tiendas.
+  # Pan de Pueblo asked to approve any restart in their shops.
   - scope: { clientId: pan-de-pueblo }
-    action: dispositivo_restart_device
+    action: devices_restart_device
     level: approve

@@ -1,0 +1,36 @@
+{
+  "faqs": [
+    {
+      "id": "change-paper-roll",
+      "title": "Changing the paper roll in the receipt printer",
+      "phrasings": [
+        "how do i change the roll",
+        "how do i change the paper roll",
+        "how do i put the roll in",
+        "how do i change the printer paper"
+      ],
+      "answer": "Hi {name},\n\nChanging the roll is easy and there is nothing you can break:\n\n1. Open the printer lid by pulling the tab at the front.\n2. Take out the used roll.\n3. Put in the new one with the shiny side facing the print head: it is thermal paper and only prints on that side (if it goes in the wrong way round, receipts come out blank).\n4. Leave a few centimetres of paper showing and close the lid until it clicks.\n5. Press the feed button to check it comes out properly.\n\nIf something is still not right after this, reply to this message and we will help.\n\nBest regards,\nSupport team"
+    },
+    {
+      "id": "support-hours",
+      "title": "Support team opening hours",
+      "phrasings": [
+        "support hours",
+        "support opening hours",
+        "what time does support open"
+      ],
+      "answer": "Hi {name},\n\nThe support team is available Monday to Saturday from 6:00 to 22:00, and on Sundays and public holidays from 7:00 to 15:00. Outside those hours the platform keeps watching the shop's payment terminals and you can leave us a message like this one: we will see it first thing.\n\nBest regards,\nSupport team"
+    },
+    {
+      "id": "invoice-copy",
+      "title": "Downloading a copy of an invoice",
+      "phrasings": [
+        "how do i download the invoice",
+        "how do i download an invoice",
+        "where can i see my invoices",
+        "how do i get a copy of the invoice"
+      ],
+      "answer": "Hi {name},\n\nYou can download any invoice from the customer portal, under “Billing › My invoices”: choose the month and press “Download PDF”. If you need us to send it to a different e-mail address, reply telling us which one.\n\nBest regards,\nSupport team"
+    }
+  ]
+}

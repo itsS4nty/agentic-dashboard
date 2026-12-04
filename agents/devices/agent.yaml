@@ -1,0 +1,20 @@
+id: devices
+name: Device agent
+description: Diagnoses incidents with payment terminals, printers and routers in the shops when the rules are not enough, and spots patterns that point to a software fault.
+version: 1
+project: devices
+tier: reasoning        # reasoning | fast  → config/models.yaml
+effort: medium
+max_turns: 10
+budget:
+  tokens_per_case: 120000
+  usd_per_case: 1.00
+tools:
+  - devices_get_fleet_status
+  - devices_get_device
+  - devices_get_device_history
+  - devices_restart_device
+  - devices_notify_store
+  - devices_open_field_ticket
+  - devices_report_suspected_bug
+owner: Operations

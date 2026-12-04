@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Paso de una `Timeline`. `status` colorea el marcador; `title`; `time?` (ISO → hora hh:mm:ss en
- * mono con la fecha completa en `title`; cualquier otro texto se muestra tal cual); `statusLabel?`
- * para lectores de pantalla. Slots: `title` (sustituye al título), `meta` (línea gris: modelo,
- * tokens, coste…), `aside` (a la derecha, antes de la hora) y default (detalle).
+ * A step of a `Timeline`. `status` colours the marker; `title`; `time?` (ISO → hh:mm:ss time in
+ * mono with the full date in `title`; any other text is shown as is); `statusLabel?`
+ * for screen readers. Slots: `title` (replaces the title), `meta` (grey line: model,
+ * tokens, cost…), `aside` (on the right, before the time) and default (detail).
  */
 import { computed } from 'vue';
 import { fullTime } from '../components/format.ts';
@@ -26,7 +26,7 @@ const timeInfo = computed(() => {
   if (!value) return null;
   if (ISO.test(value) && !Number.isNaN(Date.parse(value))) {
     return {
-      text: new Date(value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      text: new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       datetime: value,
       title: fullTime(value),
     };
@@ -67,7 +67,7 @@ const timeInfo = computed(() => {
   padding-bottom: 0;
 }
 
-/* Tramo de línea entre este marcador y el siguiente, con 4px de aire a cada lado. */
+/* Line segment between this marker and the next, with 4px of space at each end. */
 .tl-item::before {
   content: '';
   position: absolute;

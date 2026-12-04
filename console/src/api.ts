@@ -1,6 +1,6 @@
 /**
- * Cliente HTTP de la consola. Refleja exactamente la API de server/.
- * Fuente del contrato: docs/CONTRACTS.md § API del servidor.
+ * The console's HTTP client. Mirrors the server/ API exactly.
+ * Source of the contract: docs/CONTRACTS.md § Server API.
  */
 import type {
   ActionPolicy,

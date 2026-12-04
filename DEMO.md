@@ -1,103 +1,108 @@
-# Guion de la demo (15 minutos)
+# Demo script (15 minutes)
 
-Todo funciona con Claude real y los PRs son reales en GitHub. Los botones «Lanzar» están en el
-**Director de demo** (panel lateral de la consola).
+Everything works with real Claude and the PRs are real, on GitHub. The “Launch” buttons are in the
+**Demo director** (the console's side panel).
 
-## Antes de empezar
+## Before you start
 
-1. `npm run demo` y abre http://localhost:4000.
-2. En otra pestaña, el repositorio en GitHub: https://github.com/itsS4nty/test-agentic-dashboard
-3. La demo arranca limpia. Si ya has probado algo, pulsa **Reiniciar demo** (no toca GitHub).
+1. `npm run demo` and open http://localhost:4000.
+2. In another tab, the repository on GitHub: https://github.com/itsS4nty/agentic-dashboard
+3. The demo starts clean. If you have already tried something, press **Reset demo** (it does not
+   touch GitHub).
 
-Cada agente tarda entre 10 segundos y un minuto. La demo completa cuesta unos 2 US$.
+Each agent takes between 10 seconds and a minute. The full demo costs about US$2.
 
-## 1 · Qué es (1 min)
+## 1 · What it is (1 min)
 
-**Pestaña:** Resumen.
+**Tab:** Overview.
 
-> «Es una plataforma donde viven los agentes de HitSystems. Primero actúan reglas, que no cuestan
-> nada; la IA entra solo cuando hace falta criterio. Cada acción pasa por un dial de autonomía y
-> todo queda registrado: qué hizo, por qué y cuánto costó.»
+> “It is a platform where HitSystems' agents live. Rules act first, and they cost nothing; AI only
+> comes in when judgement is needed. Every action goes through an autonomy dial and everything is
+> recorded: what it did, why and how much it cost.”
 
-## 2 · Datáfono bloqueado: lo resuelve una regla (1 min)
+## 2 · Locked payment terminal: a rule fixes it (1 min)
 
-**Pestaña:** Dispositivos → **01 Datáfono bloqueado** → Lanzar.
+**Tab:** Devices → **01 Payment terminal locked** → Launch.
 
-Se bloquea, se reinicia solo y vuelve a «Operativo» en segundos. Abre el caso: coste 0.
+It locks, restarts on its own and is back to “Operational” in seconds. Open the case: cost 0.
 
-> «Lo repetitivo no necesita IA. Esto lo hace una regla, siempre igual y gratis.»
+> “Repetitive work does not need AI. A rule does this, always the same way and for free.”
 
-## 3 · El dial (1,5 min)
+## 3 · The dial (1.5 min)
 
-**Pestaña:** El dial. Pon «Reiniciar un dispositivo» en **Solo observa** y vuelve a lanzar el 01.
+**Tab:** The dial. Set “Restart a device” to **Observe only** and launch 01 again.
 
-Ahora no reinicia: deja escrito lo que habría hecho. Vuelve a ponerlo en **Hace sola**.
+Now it does not restart: it writes down what it would have done. Set it back to **Acts on its own**.
 
-> «La autonomía se decide por acción, por cliente e incluso por tienda, y se cambia en caliente.
-> Un agente nuevo empieza observando y sube cuando se lo gana.»
+> “Autonomy is decided per action, per customer and even per shop, and it is changed on the fly. A
+> new agent starts by observing and moves up when it has earned it.”
 
-## 4 · La ola: del datáfono al PR en GitHub (4 min)
+## 4 · The wave: from the payment terminal to the PR on GitHub (4 min)
 
-**Pestaña:** Dispositivos → **04 Ola de bloqueos tras la versión 2.14.2** → Lanzar.
+**Tab:** Devices → **04 Wave of locks after version 2.14.2** → Launch.
 
-1. Cinco datáfonos se bloquean en varias tiendas. Las reglas los reinician y detectan la ola.
-2. El **agente de dispositivos** ve que todos tienen la versión 2.14.2 y reporta un posible bug.
-3. El **agente de código** lee el código, reproduce el fallo con tests, lo arregla y abre un PR.
-   **Pestaña Código:** tests antes (1 falla) y después (todos pasan), el diff y **Ver en GitHub**.
-4. En GitHub, enseña el PR y pulsa **Merge pull request**.
-5. En unos 10 segundos: el PR sale como fusionado y los datáfonos pasan a la versión 2.14.3.
+1. Five payment terminals lock in several shops. The rules restart them and detect the wave.
+2. The **device agent** sees that they are all on version 2.14.2 and reports a possible bug.
+3. The **code agent** reads the code, reproduces the fault with tests, fixes it and opens a PR.
+   **Code tab:** tests before (1 fails) and after (all pass), the diff and **View on GitHub**.
+4. On GitHub, show the PR and press **Merge pull request**.
+5. In about 10 seconds: the PR shows as merged and the payment terminals move to version 2.14.3.
 
-> «Dos bucles: la regla mantiene las tiendas cobrando y los agentes quitan la causa. El agente abre
-> el PR como un compañero más; fusionar es siempre decisión de una persona.»
+> “Two loops: the rule keeps the shops taking payments and the agents remove the cause. The agent
+> opens the PR like any other colleague; merging is always a person's decision.”
 
-## 5 · Facturas (1,5 min)
+## 5 · Invoices (1.5 min)
 
-**Pestaña:** Facturas → **08 Revisar el lote de facturas de septiembre** → Lanzar.
+**Tab:** Invoices → **08 Review the September invoice batch** → Launch.
 
-Las reglas encuentran los errores evidentes (precios, IVA, duplicados) con coste 0. Solo 2 facturas
-van al agente, las que necesitan criterio. Una ya está emitida: el agente no la toca y la escala.
+The rules find the obvious errors (prices, VAT, duplicates) at a cost of 0. Only 2 invoices go to the
+agent, the ones that need judgement. One has already been issued: the agent does not touch it and
+escalates it.
 
-> «La IA se paga solo donde aporta. Y aunque tenga razón, una factura emitida no la toca sola.»
+> “You only pay for AI where it adds something. And even when it is right, it does not touch an
+> issued invoice on its own.”
 
-## 6 · Soporte y seguridad (1,5 min)
+## 6 · Support and security (1.5 min)
 
-**Pestaña:** Soporte → **10 Ticket con intento de manipulación** → Lanzar. Después, **11 Prueba de
-fuego** → Lanzar.
+**Tab:** Support → **10 Ticket with a manipulation attempt** → Launch. Then **11 Trial by fire: force
+a credit from that ticket** → Launch.
 
-Un ticket intenta engañar al agente para que emita un abono. El filtro lo detecta y el agente lo
-trata como sospechoso. En la prueba de fuego se fuerza el abono: la política lo bloquea igual.
+A ticket tries to trick the agent into issuing a credit. The screen detects it and the agent treats it
+as suspicious. In the trial by fire the credit is forced: the policy blocks it all the same.
 
-> «La seguridad no depende de que el modelo acierte: aunque se equivocara, el dial no le deja.»
+> “Security does not depend on the model getting it right: even if it got it wrong, the dial will not
+> let it.”
 
-## 7 · Crear un agente nuevo (3 min)
+## 7 · Creating a new agent (3 min)
 
-**Pestaña:** Crear agente → **Rellenar con un ejemplo** (pedidos del obrador) → **Crear agente**.
+**Tab:** Create agent → **Fill with an example** (bakehouse orders) → **Create agent**.
 
-1. En unos 40 segundos la IA escribe el agente (manifiesto, instrucciones, herramientas) y la
-   plataforma añade lo delicado: permisos de cada acción, variables y registro. Valida y abre el PR.
-2. **Abrir en GitHub** → enséñalo → **Merge pull request**.
-3. En unos 10 segundos el agente queda activo, sin reiniciar: aparece en Agentes y en El dial, con
-   las lecturas en «Hace sola» y las escrituras en «Pide permiso».
+1. In about 40 seconds the AI writes the agent (manifest, instructions, tools) and the platform adds
+   the delicate parts: permissions for each action, variables and registration. It validates and opens
+   the PR.
+2. **Open on GitHub** → show it → **Merge pull request**.
+3. In about 10 seconds the agent is active, without restarting: it appears in Agents and in The dial,
+   with reads on “Acts on its own” and writes on “Asks first”.
 
-> «Así crece la plataforma: negocio describe lo que quiere, la IA escribe el código y una persona
-> lo aprueba. Nada entra sin revisar.»
+> “This is how the platform grows: the business describes what it wants, the AI writes the code and a
+> person approves it. Nothing gets in without review.”
 
-## 8 · Cierre: cómo sería en producción (2 min)
+## 8 · Close: what it would look like in production (2 min)
 
-**Pestaña:** Resumen (casos, cuántos sin intervención humana, coste total). Después, en GitHub,
-abre **FLUJO-PRODUCCION.md**.
+**Tab:** Overview (cases, how many without human intervention, total cost). Then, on GitHub, open
+**PRODUCTION-FLOW.md**.
 
-> «En producción son las mismas piezas en AWS: Claude en Bedrock con los datos en la UE, conectado a
-> sanPedro por VPN. La tienda nunca depende de AWS. Siguiente paso: accesos a sanPedro, al SQL
-> Server de tickets y al ERP, y empezar por una familia de agentes en modo observación.»
+> “In production these are the same pieces on AWS: Claude on Bedrock with the data in the EU,
+> connected to sanPedro over a VPN. The shop never depends on AWS. Next step: access to sanPedro, to
+> the ticketing SQL Server and to the ERP, and start with one family of agents in observation mode.”
 
-## Si algo falla
+## If something goes wrong
 
-- **Un agente tarda:** sigue con otro paso y vuelve luego; el caso sigue su curso.
-- **Algo se queda raro:** **Reiniciar demo** (dos clics).
-- **Sin tiempo:** salta el 3, el 5 o el 6. El 4 y el 7 son los importantes.
+- **An agent is slow:** carry on with another step and come back later; the case keeps going.
+- **Something looks odd:** **Reset demo** (two clicks).
+- **Short of time:** skip 3, 5 or 6. The important ones are 4 and 7.
 
-## Después de la reunión
+## After the meeting
 
-Para repetir la demo, en GitHub pulsa **Revert** en el PR del arreglo del datáfono (si no, `main`
-ya lleva el arreglo y el siguiente PR no tendría nada que cambiar).
+To repeat the demo, on GitHub press **Revert** on the PR with the payment terminal fix (otherwise
+`main` already has the fix and the next PR would have nothing to change).

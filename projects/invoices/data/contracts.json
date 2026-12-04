@@ -1,0 +1,376 @@
+{
+  "catalog": {
+    "categories": [
+      {
+        "id": "licences",
+        "name": "Software licences",
+        "vatRate": 21
+      },
+      {
+        "id": "maintenance",
+        "name": "Equipment maintenance",
+        "vatRate": 21
+      },
+      {
+        "id": "support",
+        "name": "Support and assistance",
+        "vatRate": 21
+      },
+      {
+        "id": "connectivity",
+        "name": "Connectivity",
+        "vatRate": 21
+      },
+      {
+        "id": "hardware",
+        "name": "Point-of-sale equipment",
+        "vatRate": 21
+      },
+      {
+        "id": "consumables",
+        "name": "Shop consumables",
+        "vatRate": 21
+      },
+      {
+        "id": "training",
+        "name": "Training",
+        "vatRate": 21
+      }
+    ],
+    "products": [
+      {
+        "sku": "LIC-POS",
+        "name": "POS software licence",
+        "category": "licences",
+        "unit": "store/month"
+      },
+      {
+        "sku": "LIC-BKH",
+        "name": "Bakehouse and production module licence",
+        "category": "licences",
+        "unit": "month"
+      },
+      {
+        "sku": "LIC-LOY",
+        "name": "Loyalty module licence",
+        "category": "licences",
+        "unit": "store/month"
+      },
+      {
+        "sku": "MNT-POS",
+        "name": "POS equipment maintenance",
+        "category": "maintenance",
+        "unit": "store/month"
+      },
+      {
+        "sku": "SUP-PRE",
+        "name": "7-day premium support",
+        "category": "support",
+        "unit": "store/month"
+      },
+      {
+        "sku": "SUP-STD",
+        "name": "Standard weekday support",
+        "category": "support",
+        "unit": "store/month"
+      },
+      {
+        "sku": "CON-4G",
+        "name": "4G backup connectivity",
+        "category": "connectivity",
+        "unit": "store/month"
+      },
+      {
+        "sku": "VIS-TECH",
+        "name": "Out-of-contract technician visit",
+        "category": "maintenance",
+        "unit": "visit"
+      },
+      {
+        "sku": "HW-PAY",
+        "name": "Android payment terminal with printer",
+        "category": "hardware",
+        "unit": "unit"
+      },
+      {
+        "sku": "HW-PRN",
+        "name": "Thermal receipt printer",
+        "category": "hardware",
+        "unit": "unit"
+      },
+      {
+        "sku": "PAP-THM",
+        "name": "80 mm thermal paper (box of 50 rolls)",
+        "category": "consumables",
+        "unit": "box"
+      },
+      {
+        "sku": "LBL-ALG",
+        "name": "Allergen labels (roll of 1,000)",
+        "category": "consumables",
+        "unit": "roll"
+      },
+      {
+        "sku": "TRN-HR",
+        "name": "On-site training",
+        "category": "training",
+        "unit": "hour"
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "clientId": "horno-real",
+      "number": "CT-HR-2024-017",
+      "signedAt": "2024-03-01",
+      "validUntil": "2027-02-28",
+      "billing": "Monthly fees billed in arrears, one invoice per shop. Orders and visits are invoiced on delivery.",
+      "paymentTerms": "Bank transfer within 30 days",
+      "serviceScope": "Point-of-sale software for bakeries, maintenance and support of the sales equipment installed in the shop (POS, payment terminals, receipt printers and router), supply of shop consumables and training in the use of the software. Does not include bakehouse machinery (ovens, proofing chambers, mixers) or weighing scales.",
+      "discountPolicy": "The contract does not provide for discounts. Any discount or rebate requires a written agreement signed by both parties.",
+      "rates": [
+        {
+          "sku": "LIC-POS",
+          "unitPrice": 39
+        },
+        {
+          "sku": "LIC-BKH",
+          "unitPrice": 59
+        },
+        {
+          "sku": "MNT-POS",
+          "unitPrice": 24
+        },
+        {
+          "sku": "SUP-PRE",
+          "unitPrice": 18
+        },
+        {
+          "sku": "VIS-TECH",
+          "unitPrice": 65
+        },
+        {
+          "sku": "HW-PAY",
+          "unitPrice": 289
+        },
+        {
+          "sku": "HW-PRN",
+          "unitPrice": 149
+        },
+        {
+          "sku": "PAP-THM",
+          "unitPrice": 32
+        },
+        {
+          "sku": "LBL-ALG",
+          "unitPrice": 14.5
+        },
+        {
+          "sku": "TRN-HR",
+          "unitPrice": 45
+        }
+      ],
+      "activeServices": [
+        {
+          "sku": "LIC-POS",
+          "sites": [
+            "hr-centro",
+            "hr-ruzafa",
+            "hr-campanar",
+            "hr-benimaclet",
+            "hr-cabanyal",
+            "hr-patraix"
+          ]
+        },
+        {
+          "sku": "MNT-POS",
+          "sites": [
+            "hr-centro",
+            "hr-ruzafa",
+            "hr-campanar",
+            "hr-benimaclet",
+            "hr-cabanyal",
+            "hr-patraix"
+          ]
+        },
+        {
+          "sku": "SUP-PRE",
+          "sites": [
+            "hr-centro",
+            "hr-ruzafa",
+            "hr-campanar",
+            "hr-benimaclet",
+            "hr-cabanyal",
+            "hr-patraix"
+          ]
+        },
+        {
+          "sku": "LIC-BKH",
+          "sites": [
+            "hr-centro"
+          ]
+        }
+      ]
+    },
+    {
+      "clientId": "forn-del-barri",
+      "number": "CT-FB-2025-004",
+      "signedAt": "2025-01-15",
+      "validUntil": "2027-01-14",
+      "billing": "Monthly fees billed in arrears, one invoice per shop. Orders and visits are invoiced on delivery.",
+      "paymentTerms": "Direct debit at 15 days",
+      "serviceScope": "Point-of-sale software for bakeries, maintenance and support of the sales equipment installed in the shop (POS, payment terminals, receipt printers and router), supply of shop consumables and training in the use of the software. Does not include bakehouse machinery (ovens, proofing chambers, mixers) or weighing scales.",
+      "discountPolicy": "The contract does not provide for discounts. Any discount or rebate requires a written agreement signed by both parties.",
+      "rates": [
+        {
+          "sku": "LIC-POS",
+          "unitPrice": 42
+        },
+        {
+          "sku": "MNT-POS",
+          "unitPrice": 26
+        },
+        {
+          "sku": "SUP-STD",
+          "unitPrice": 12
+        },
+        {
+          "sku": "CON-4G",
+          "unitPrice": 13
+        },
+        {
+          "sku": "VIS-TECH",
+          "unitPrice": 70
+        },
+        {
+          "sku": "HW-PAY",
+          "unitPrice": 299
+        },
+        {
+          "sku": "PAP-THM",
+          "unitPrice": 34
+        },
+        {
+          "sku": "LBL-ALG",
+          "unitPrice": 15
+        }
+      ],
+      "activeServices": [
+        {
+          "sku": "LIC-POS",
+          "sites": [
+            "fb-gracia",
+            "fb-sants",
+            "fb-poblenou"
+          ]
+        },
+        {
+          "sku": "MNT-POS",
+          "sites": [
+            "fb-gracia",
+            "fb-sants",
+            "fb-poblenou"
+          ]
+        },
+        {
+          "sku": "SUP-STD",
+          "sites": [
+            "fb-gracia",
+            "fb-sants",
+            "fb-poblenou"
+          ]
+        },
+        {
+          "sku": "CON-4G",
+          "sites": [
+            "fb-gracia",
+            "fb-sants",
+            "fb-poblenou"
+          ]
+        }
+      ]
+    },
+    {
+      "clientId": "pan-de-pueblo",
+      "number": "CT-PP-2025-011",
+      "signedAt": "2025-06-01",
+      "validUntil": "2027-05-31",
+      "billing": "Monthly fees billed in arrears, one invoice per shop. Orders and visits are invoiced on delivery.",
+      "paymentTerms": "Bank transfer within 30 days",
+      "serviceScope": "Point-of-sale software for bakeries, maintenance and support of the sales equipment installed in the shop (POS, payment terminals, receipt printers and router), supply of shop consumables and training in the use of the software. Does not include bakehouse machinery (ovens, proofing chambers, mixers) or weighing scales.",
+      "discountPolicy": "The contract does not provide for discounts. Any discount or rebate requires a written agreement signed by both parties.",
+      "rates": [
+        {
+          "sku": "LIC-POS",
+          "unitPrice": 40
+        },
+        {
+          "sku": "LIC-LOY",
+          "unitPrice": 19
+        },
+        {
+          "sku": "MNT-POS",
+          "unitPrice": 25
+        },
+        {
+          "sku": "SUP-STD",
+          "unitPrice": 12
+        },
+        {
+          "sku": "VIS-TECH",
+          "unitPrice": 60
+        },
+        {
+          "sku": "HW-PAY",
+          "unitPrice": 279
+        },
+        {
+          "sku": "HW-PRN",
+          "unitPrice": 145
+        },
+        {
+          "sku": "PAP-THM",
+          "unitPrice": 31.5
+        },
+        {
+          "sku": "TRN-HR",
+          "unitPrice": 42
+        }
+      ],
+      "activeServices": [
+        {
+          "sku": "LIC-POS",
+          "sites": [
+            "pp-alcala",
+            "pp-getafe",
+            "pp-mostoles"
+          ]
+        },
+        {
+          "sku": "LIC-LOY",
+          "sites": [
+            "pp-alcala",
+            "pp-getafe",
+            "pp-mostoles"
+          ]
+        },
+        {
+          "sku": "MNT-POS",
+          "sites": [
+            "pp-alcala",
+            "pp-getafe",
+            "pp-mostoles"
+          ]
+        },
+        {
+          "sku": "SUP-STD",
+          "sites": [
+            "pp-alcala",
+            "pp-getafe",
+            "pp-mostoles"
+          ]
+        }
+      ]
+    }
+  ]
+}

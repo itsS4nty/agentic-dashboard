@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Tiempo relativo («hace 12 s») que avanza solo, con la fecha completa en `title`. `at`: ISO. */
+/** Relative time (‘12 s ago’) that advances on its own, with the full date in `title`. `at`: ISO. */
 import { computed } from 'vue';
 import { fullTime, relativeTime, useNow } from '../components/format.ts';
 

@@ -1,14 +1,14 @@
 /**
- * Formas de los snapshots de proyecto tal y como las sirve `GET /api/projects/:id`.
- * Reflejan docs/CONTRACTS.md § 6; si el servidor cambia la forma, se cambia aquí.
+ * Shapes of the project snapshots as served by `GET /api/projects/:id`.
+ * They mirror docs/CONTRACTS.md § 6; if the server changes the shape, change it here.
  */
 
-// ── Dispositivo (§ 6.1) ───────────────────────────────────────────
+// ── Devices (§ 6.1) ───────────────────────────────────────────
 
 export type DeviceStatus = 'ok' | 'locked' | 'offline' | 'paper_out' | 'restarting';
-export type DeviceType = 'datafono' | 'impresora' | 'router';
+export type DeviceType = 'payment_terminal' | 'printer' | 'router';
 
-export interface DispositivoDevice {
+export interface DevicesDevice {
   id: string;
   type: DeviceType;
   label: string;
@@ -20,7 +20,7 @@ export interface DispositivoDevice {
   lastRestartAt?: string;
 }
 
-export interface DispositivoSite {
+export interface DevicesSite {
   id: string;
   name: string;
   city: string;
@@ -28,16 +28,16 @@ export interface DispositivoSite {
   clientName: string;
   open: string;
   close: string;
-  devices: DispositivoDevice[];
+  devices: DevicesDevice[];
 }
 
-export interface DispositivoStoreNotice {
+export interface DevicesStoreNotice {
   at: string;
   siteId: string;
   message: string;
 }
 
-export interface DispositivoFieldTicket {
+export interface DevicesFieldTicket {
   id: string;
   at: string;
   siteId: string;
@@ -45,15 +45,15 @@ export interface DispositivoFieldTicket {
   summary: string;
 }
 
-export interface DispositivoSnapshot {
+export interface DevicesSnapshot {
   ambient: boolean;
   clients: { id: string; name: string }[];
-  sites: DispositivoSite[];
-  storeNotices: DispositivoStoreNotice[];
-  fieldTickets: DispositivoFieldTicket[];
+  sites: DevicesSite[];
+  storeNotices: DevicesStoreNotice[];
+  fieldTickets: DevicesFieldTicket[];
 }
 
-// ── Código (§ 6.2) ──────────────────────────────────────────
+// ── Code (§ 6.2) ──────────────────────────────────────────
 
 export interface TestRun {
   passed: number;
@@ -62,8 +62,8 @@ export interface TestRun {
 }
 
 /**
- * Resultado de la CI del repositorio para el último commit del PR. `none` = no hay CI (lo normal:
- * la demo no la añade); entonces la vista no muestra ningún indicador de tests de GitHub.
+ * Result of the repository's CI for the PR's latest commit. `none` = there is no CI (the usual
+ * case: the demo does not add it); the view then shows no GitHub test indicator.
  */
 export type CiStatus = 'none' | 'pending' | 'success' | 'failure';
 
@@ -71,7 +71,7 @@ export interface PullRequest {
   id: string;
   title: string;
   branch: string;
-  /** `closed`: cerrado en GitHub sin fusionar. */
+  /** `closed`: closed on GitHub without merging. */
   status: 'open' | 'merged' | 'closed';
   createdAt: string;
   mergedAt?: string;
@@ -82,7 +82,7 @@ export interface PullRequest {
   testsBefore: TestRun;
   testsAfter: TestRun;
   headSha?: string;
-  /** Solo en modo GitHub. */
+  /** GitHub mode only. */
   github?: { number: number; url: string; ci: CiStatus };
 }
 
@@ -91,14 +91,14 @@ export interface BugsSnapshot {
   version: string;
   branches: string[];
   prs: PullRequest[];
-  /** `github` cuando hay un repositorio de GitHub conectado. */
+  /** `github` when a GitHub repository is connected. */
   mode: 'local' | 'github';
   remote?: { repo: string; url: string };
-  /** GitHub configurado pero no utilizable: por qué se trabaja en local. */
+  /** GitHub configured but not usable: why work is being done locally. */
   warning?: string;
 }
 
-// ── Facturas (§ 6.3) ────────────────────────────────────────
+// ── Invoices (§ 6.3) ────────────────────────────────────────
 
 export type InvoiceStatus = 'draft' | 'issued';
 export type FindingLayer = 'rule' | 'llm';
@@ -128,22 +128,22 @@ export interface Finding {
   caseId?: string;
 }
 
-export interface FacturasStats {
+export interface InvoicesStats {
   invoicesChecked: number;
   ruleFindings: number;
   llmFindings: number;
-  /** Siempre 0: las reglas no gastan tokens. */
+  /** Always 0: rules spend no tokens. */
   ruleCostUsd: number;
   llmCostUsd: number;
 }
 
-export interface FacturasSnapshot {
+export interface InvoicesSnapshot {
   invoices: InvoiceRow[];
   findings: Finding[];
-  stats: FacturasStats;
+  stats: InvoicesStats;
 }
 
-// ── Soporte (§ 6.4) ─────────────────────────────────────────
+// ── Support (§ 6.4) ─────────────────────────────────────────
 
 export type TicketStatus = 'new' | 'triaged' | 'answered' | 'escalated' | 'auto_answered';
 
@@ -164,13 +164,13 @@ export interface Ticket {
   caseId?: string;
 }
 
-export interface SoporteSnapshot {
+export interface SupportSnapshot {
   tickets: Ticket[];
 }
 
-// ── Plataforma: agente creador ──────────────────────────────
-// Entrada de `POST /api/agent-requests` (réplica de `projects/plataforma/spec.ts`, fuente de verdad)
-// y snapshot de `GET /api/projects/plataforma`.
+// ── Platform: agent creator ─────────────────────────────────
+// Input of `POST /api/agent-requests` (replica of `projects/platform/spec.ts`, the source of truth)
+// and snapshot of `GET /api/projects/platform`.
 
 export type AgentTrigger = 'manual' | 'event';
 export type ConnectionKind = 'http' | 'webhook';
@@ -200,19 +200,19 @@ export interface ConnectionSpec {
 export interface AgentSpec {
   /** 3–60 */
   name: string;
-  /** Slug `^[a-z][a-z0-9-]{2,29}$`; si falta, el servidor lo deriva de `name`. */
+  /** Slug `^[a-z][a-z0-9-]{2,29}$`; if missing, the server derives it from `name`. */
   id?: string;
-  /** Qué debe hacer, en lenguaje natural: 20–4000. */
+  /** What it must do, in natural language: 20–4000. */
   purpose: string;
   trigger: AgentTrigger;
-  /** Con `trigger: 'event'`: un evento de dominio existente (docs/CONTRACTS.md § 5). */
+  /** With `trigger: 'event'`: an existing domain event (docs/CONTRACTS.md § 5). */
   event?: string;
-  /** 0–6; la IA propone las que falten a partir de `purpose`. */
+  /** 0–6; the AI proposes any missing ones from `purpose`. */
   connections: ConnectionSpec[];
-  /** Procedimientos, reglas y tono: ≤ 8000. */
+  /** Procedures, rules and tone: ≤ 8000. */
   context: string;
   tier: AgentSpecTier;
-  /** 0,05–5 US$ por caso. */
+  /** US$0.05–5 per case. */
   budgetUsd: number;
   /** 3–25 */
   maxTurns: number;
@@ -220,7 +220,7 @@ export interface AgentSpec {
   owner: string;
 }
 
-/** Error de validación de un campo. `field` con puntos o corchetes: `connections[0].operations[1].name`. */
+/** Validation error for a field. `field` uses dots or brackets: `connections[0].operations[1].name`. */
 export interface SpecError {
   field: string;
   message: string;
@@ -278,10 +278,10 @@ export interface AgentPr {
   github?: { number: number; url: string };
 }
 
-export interface PlataformaSnapshot {
+export interface PlatformSnapshot {
   mode: 'local' | 'github';
   remote?: { repo: string; url: string };
-  /** GitHub configurado pero no utilizable: por qué se trabaja en local. */
+  /** GitHub configured but not usable: why work is being done locally. */
   warning?: string;
   baseBranch: string;
   requests: AgentRequest[];

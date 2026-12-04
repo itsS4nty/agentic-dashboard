@@ -1,0 +1,17 @@
+id: billing
+name: Billing agent
+description: Reviews with judgement the invoices that the rules cannot decide, quantifies the impact and proposes corrections.
+version: 1
+project: invoices
+tier: reasoning
+effort: medium
+max_turns: 8
+budget:
+  tokens_per_case: 100000
+  usd_per_case: 0.80
+tools:
+  - invoices_get_invoice
+  - invoices_get_contract
+  - invoices_record_finding
+  - invoices_propose_correction
+owner: Administration

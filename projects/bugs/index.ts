@@ -1,7 +1,7 @@
 /**
- * Proyecto "Código": un agente que investiga bugs sospechados en terminal-pagos sobre un
- * repositorio git real, lo arregla en una rama y abre un PR. El agente no fusiona: el PR lo fusiona
- * una persona a mano en GitHub y el sondeo hace el cierre (versión nueva en los datáfonos).
+ * "Code" project: an agent that investigates suspected bugs in payment-terminal on a real git
+ * repository, fixes them on a branch and opens a PR. The agent does not merge: a person merges the
+ * PR by hand on GitHub and polling does the close-out (new version on the payment terminals).
  */
 import type { Case, PlatformApi, ProjectModule, Rule, Scenario } from '../../platform/contracts.ts';
 import { linkFor, REMOTE_DIR, stopAllLinks } from './github.ts';
@@ -11,7 +11,7 @@ import { AGENT_ID, COMPONENT, PROJECT_ID, getState, hasState, saveState } from '
 import { syncGitHub } from './sync.ts';
 import { bugsTools } from './tools.ts';
 
-/** Payload de `code.suspected_bug` (§ 5 del brief). */
+/** Payload of `code.suspected_bug` (§ 5 of the brief). */
 export interface SuspectedBugPayload {
   component: string;
   symptom: string;
@@ -21,13 +21,13 @@ export interface SuspectedBugPayload {
   sourceCaseId?: string;
 }
 
-const RULE_ID = 'bugs.sospecha_de_bug';
+const RULE_ID = 'bugs.suspected_bug';
 
 const AGENT_TASK =
-  'Operaciones sospecha que hay un bug en terminal-pagos; la evidencia está en los datos del caso. ' +
-  'Reproduce el problema con los tests, localiza la causa raíz y, si es un bug de este código, propone el ' +
-  'arreglo mínimo en una rama fix/…, comprueba que los tests pasan y abre un PR. No fusiones: el PR lo revisa y ' +
-  'lo fusiona una persona a mano en GitHub. Si la evidencia apunta fuera del código, explícalo y no cambies nada.';
+  'Operations suspects there is a bug in payment-terminal; the evidence is in the case data. ' +
+  'Reproduce the problem with the tests, find the root cause and, if it is a bug in this code, propose the ' +
+  'minimal fix on a fix/… branch, check that the tests pass and open a PR. Do not merge: a person reviews ' +
+  'and merges the PR by hand on GitHub. If the evidence points outside the code, explain it and change nothing.';
 
 function findOpenCodeCase(platform: PlatformApi, component: string): Case | undefined {
   return platform.cases.findOpen(
@@ -42,8 +42,8 @@ const suspectedBugRule: Rule<SuspectedBugPayload> = {
   id: RULE_ID,
   project: PROJECT_ID,
   description:
-    'Al recibir una sospecha de bug en terminal-pagos abre un caso de código con la evidencia (si no hay ya uno ' +
-    'abierto para el componente) y encola al agente de código.',
+    'On receiving a suspected bug in payment-terminal, opens a code case with the evidence (unless one is already ' +
+    'open for the component) and queues the code agent.',
   on: 'code.suspected_bug',
   async handle(event, platform) {
     const payload = event.payload ?? ({} as Partial<SuspectedBugPayload>);
@@ -64,7 +64,7 @@ const suspectedBugRule: Rule<SuspectedBugPayload> = {
       platform.cases.addTimeline(existing.id, {
         kind: 'rule',
         actor: 'rule',
-        title: 'Nueva sospecha del mismo bug: se añade la evidencia al caso abierto',
+        title: 'New suspicion of the same bug: evidence added to the open case',
         detail,
         data: { rule: RULE_ID },
       });
@@ -74,7 +74,7 @@ const suspectedBugRule: Rule<SuspectedBugPayload> = {
     const version = payload.softwareVersion ? ` ${payload.softwareVersion}` : '';
     const created = platform.cases.create({
       project: PROJECT_ID,
-      title: `Posible bug en ${component}${version}`,
+      title: `Possible bug in ${component}${version}`,
       source: 'code',
       severity: 'high',
       scope: {},
@@ -91,7 +91,7 @@ const suspectedBugRule: Rule<SuspectedBugPayload> = {
     platform.cases.addTimeline(created.id, {
       kind: 'rule',
       actor: 'rule',
-      title: 'Sospecha de bug recibida: caso de código abierto y agente de código encolado',
+      title: 'Suspected bug received: code case opened and code agent queued',
       detail,
       data: { rule: RULE_ID, affectedSites },
     });
@@ -101,39 +101,39 @@ const suspectedBugRule: Rule<SuspectedBugPayload> = {
 
 const EXAMPLE_SUSPICION: SuspectedBugPayload = {
   component: COMPONENT,
-  symptom: 'Datáfonos bloqueados ("Terminal ocupado") justo después de un cobro que agota el tiempo de espera',
+  symptom: 'Payment terminals locked ("Terminal busy") right after a payment that times out',
   evidence: [
-    'Los 5 datáfonos afectados ejecutan terminal-pagos 2.14.2',
-    'Cada bloqueo aparece inmediatamente después de un cobro que termina en timeout con el lector',
-    'Tras el bloqueo, cualquier cobro nuevo responde "Terminal ocupado"',
-    'Reiniciar el datáfono lo arregla, pero vuelve a bloquearse con el siguiente timeout',
-    'Tiendas de dos clientes distintos afectadas en menos de 2 minutos: no es un problema de una red concreta',
+    'The 5 affected payment terminals run payment-terminal 2.14.2',
+    'Each lock appears immediately after a payment that ends in a timeout with the card reader',
+    'After the lock, any new payment answers "Terminal busy"',
+    'Restarting the payment terminal fixes it, but it locks again on the next timeout',
+    'Shops of two different customers affected in under 2 minutes: it is not a problem with one particular network',
   ],
   affectedSites: ['hr-centro', 'hr-ruzafa', 'hr-campanar', 'fb-gracia', 'fb-sants'],
   softwareVersion: '2.14.2',
 };
 
 const analyzeScenario: Scenario = {
-  id: 'bugs-analizar',
+  id: 'bugs-analyse',
   project: PROJECT_ID,
-  title: 'Investigar la causa raíz de los bloqueos',
+  title: 'Investigate the root cause of the locks',
   description:
-    'Envía al agente de código una sospecha de bug con evidencia de los dispositivos. Reproduce el fallo con tests reales, ' +
-    'lo arregla en una rama y abre un PR; una persona lo revisa y lo fusiona a mano en GitHub.',
+    'Sends the code agent a suspected bug with evidence from the devices. It reproduces the failure with real tests, ' +
+    'fixes it on a branch and opens a PR; a person reviews it and merges it by hand on GitHub.',
   order: 60,
   async run(platform) {
     const previous = findOpenCodeCase(platform, COMPONENT);
     await platform.rules.emit('code.suspected_bug', EXAMPLE_SUSPICION);
     if (previous) {
       return {
-        message: `Ya había un caso de código abierto para ${COMPONENT} (${previous.id}); se le ha añadido la evidencia.`,
+        message: `There was already an open code case for ${COMPONENT} (${previous.id}); the evidence has been added to it.`,
         caseIds: [previous.id],
       };
     }
     const created = findOpenCodeCase(platform, COMPONENT);
-    if (!created) return { message: 'Sospecha de bug enviada, pero no se ha abierto ningún caso de código.' };
+    if (!created) return { message: 'Suspected bug sent, but no code case was opened.' };
     return {
-      message: `Sospecha de bug enviada. El agente de código investiga ${COMPONENT} en el caso ${created.id}.`,
+      message: `Suspected bug sent. The code agent is investigating ${COMPONENT} in case ${created.id}.`,
       caseIds: [created.id],
     };
   },
@@ -144,12 +144,12 @@ async function saveRepoState(platform: PlatformApi, repo: TerminalRepo, patch: P
 }
 
 /**
- * Deja el repositorio local listo. Con `keepExisting` conserva el trabajo previo si el estado sigue ahí
- * y es del mismo modo (mismo repositorio de GitHub, o local).
+ * Gets the local repository ready. With `keepExisting` it keeps earlier work if the state is still there
+ * and is of the same mode (same GitHub repository, or local).
  *
- * El repositorio local nunca tiene remoto y esto nunca toca GitHub: con GitHub configurado solo se
- * valida el token contra el repositorio (lectura). «Reiniciar demo» recrea el repositorio local desde
- * la plantilla y deja en GitHub lo que haya (PRs abiertos incluidos).
+ * The local repository never has a remote and this never touches GitHub: with GitHub configured it only
+ * validates the token against the repository (read). "Reset demo" recreates the local repository from
+ * the template and leaves whatever is on GitHub (open PRs included).
  */
 async function prepareRepo(platform: PlatformApi, keepExisting: boolean): Promise<void> {
   const repo = repoFor(platform);
@@ -160,14 +160,14 @@ async function prepareRepo(platform: PlatformApi, keepExisting: boolean): Promis
   await repo.exclusive(async () => {
     const settings = await link.connect();
     if (settings) link.activate();
-    // Con qué se enlazó el estado: el repositorio de la plataforma y la carpeta del producto.
+    // What the state was bound to: the platform repository and the product folder.
     const binding = settings ? `${settings.repo}/${REMOTE_DIR}` : undefined;
     const previous = keepExisting && hasState(platform) && (await repo.isReady()) ? getState(platform) : undefined;
 
-    // Mismo modo y mismo repositorio; o GitHub configurado pero sin poder usarse (no se tira el trabajo).
+    // Same mode and same repository; or GitHub configured but unusable (work is not thrown away).
     const keep = previous && (previous.boundRepo === binding || (!settings && link.configured));
     if (keep) {
-      await repo.removeRemote(); // restos de versiones anteriores de la demo: el repositorio es solo local
+      await repo.removeRemote(); // leftovers from earlier versions of the demo: the repository is local only
       await repo.checkoutMain();
       await saveRepoState(platform, repo);
     } else {
@@ -178,16 +178,16 @@ async function prepareRepo(platform: PlatformApi, keepExisting: boolean): Promis
   });
 
   if (link.mode === 'github') {
-    console.log(`[bugs] GitHub conectado: los PRs se abren en ${link.settings?.repo} (${REMOTE_DIR}/) y se fusionan a mano.`);
+    console.log(`[bugs] GitHub connected: PRs are opened in ${link.settings?.repo} (${REMOTE_DIR}/) and merged by hand.`);
     link.schedule(1_000);
   }
 }
 
-export const bugs: ProjectModule = {
+export const bugsProject: ProjectModule = {
   id: PROJECT_ID,
-  name: 'Código',
+  name: 'Code',
   description:
-    'Un agente investiga los bugs que sospecha operaciones en terminal-pagos: reproduce con tests reales, arregla en una rama y abre un PR que una persona fusiona a mano en GitHub.',
+    'An agent investigates the bugs operations suspects in payment-terminal: it reproduces with real tests, fixes on a branch and opens a PR that a person merges by hand on GitHub.',
   tools: bugsTools,
   rules: [suspectedBugRule],
   mocks: { [AGENT_ID]: bugsMock },

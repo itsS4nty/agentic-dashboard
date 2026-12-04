@@ -1,0 +1,14 @@
+{
+  "name": "payment-terminal",
+  "version": "2.14.2",
+  "description": "Payment software for the shops' payment terminals: terminal state machine and card reader protocol.",
+  "private": true,
+  "type": "module",
+  "main": "src/terminal.ts",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.13"
+  }
+}

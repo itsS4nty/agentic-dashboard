@@ -1,6 +1,6 @@
 /**
- * Nombres legibles de tiendas ("Panaderías Horno Real · Centro") para vistas cuyo
- * snapshot solo trae ids. Se piden una vez a /api/policies, que incluye el directorio.
+ * Readable site names ("Panaderías Horno Real · Centro") for views whose snapshot
+ * only carries ids. Requested once from /api/policies, which includes the directory.
  */
 import { ref } from 'vue';
 import { api } from '../../api.ts';
@@ -19,7 +19,7 @@ export function useSiteNames() {
         );
       })
       .catch(() => {
-        requested = false; // se reintenta en el próximo montaje
+        requested = false; // retried on the next mount
       });
   }
   return siteNames;

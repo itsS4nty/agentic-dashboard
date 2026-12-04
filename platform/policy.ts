@@ -1,8 +1,8 @@
 /**
- * Policy Gate. El dial es un TECHO de autonomía:
- *   1. techo en cascada: defecto → override de cliente → override de tienda;
- *   2. condiciones en orden: `deny`/`escalate` bloquean; un nivel solo puede BAJAR el techo.
- * Nunca se sube autonomía por una condición.
+ * Policy Gate. The dial is an autonomy CEILING:
+ *   1. cascading ceiling: default → customer override → shop override;
+ *   2. conditions in order: `deny`/`escalate` block; a level can only LOWER the ceiling.
+ * A condition never raises autonomy.
  */
 import { join } from 'node:path';
 import { AUTONOMY_ORDER } from './contracts.ts';
@@ -32,10 +32,10 @@ export function loadPolicyConfig(rootDir: string): PolicyConfig {
   const raw = readYamlFile(path) ?? {};
 
   const actions: ActionPolicy[] = (Array.isArray(raw.actions) ? raw.actions : []).map((a: any) => {
-    if (!a?.action) throw new Error(`${path}: hay una acción sin nombre`);
-    if (!isLevel(a.level)) throw new Error(`${path}: nivel no válido en ${a.action}: ${a.level}`);
+    if (!a?.action) throw new Error(`${path}: there is an action without a name`);
+    if (!isLevel(a.level)) throw new Error(`${path}: invalid level in ${a.action}: ${a.level}`);
     const conditions = (Array.isArray(a.conditions) ? a.conditions : []).map((c: any) => {
-      if (!isDecision(c?.decision)) throw new Error(`${path}: decisión no válida en ${a.action}: ${c?.decision}`);
+      if (!isDecision(c?.decision)) throw new Error(`${path}: invalid decision in ${a.action}: ${c?.decision}`);
       return {
         when: (Array.isArray(c.when) ? c.when : [c.when]).filter(Boolean).map(String),
         decision: c.decision,
@@ -46,18 +46,18 @@ export function loadPolicyConfig(rootDir: string): PolicyConfig {
   });
 
   const overrides: PolicyOverride[] = (Array.isArray(raw.overrides) ? raw.overrides : []).map((o: any) => {
-    if (!o?.action || !isLevel(o.level)) throw new Error(`${path}: override no válido: ${JSON.stringify(o)}`);
+    if (!o?.action || !isLevel(o.level)) throw new Error(`${path}: invalid override: ${JSON.stringify(o)}`);
     const scope: Scope = {};
     if (o.scope?.clientId) scope.clientId = String(o.scope.clientId);
     if (o.scope?.siteId) scope.siteId = String(o.scope.siteId);
-    if (!scope.clientId && !scope.siteId) throw new Error(`${path}: el override de ${o.action} no tiene cliente ni tienda`);
+    if (!scope.clientId && !scope.siteId) throw new Error(`${path}: the override for ${o.action} has neither customer nor shop`);
     return { scope, action: String(o.action), level: o.level };
   });
 
   return { actions, overrides };
 }
 
-/** Un override de tienda se identifica por tienda; uno de cliente, por cliente (sin tienda). */
+/** A shop override is identified by shop; a customer one, by customer (without a shop). */
 function sameTarget(a: Scope, b: Scope): boolean {
   return b.siteId ? a.siteId === b.siteId : !a.siteId && a.clientId === b.clientId;
 }
@@ -90,14 +90,14 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
       if (!predicate) {
         if (!warnedPredicates.has(name)) {
           warnedPredicates.add(name);
-          console.warn(`[política] Predicado no registrado: "${name}". Se considera falso.`);
+          console.warn(`[policy] Predicate not registered: "${name}". Treated as false.`);
         }
         return false;
       }
       try {
         if (!(await predicate(args))) return false;
       } catch (err) {
-        console.warn(`[política] El predicado "${name}" ha fallado; se considera falso. ${errorMessage(err)}`);
+        console.warn(`[policy] Predicate "${name}" failed; treated as false. ${errorMessage(err)}`);
         return false;
       }
     }
@@ -108,22 +108,22 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
     getConfig: current,
 
     setActionLevel(action, level) {
-      if (!isLevel(level)) throw new Error(`Nivel de autonomía no válido: ${level}`);
+      if (!isLevel(level)) throw new Error(`Invalid autonomy level: ${level}`);
       const config = clone(current());
       const entry = config.actions.find((a) => a.action === action);
       if (entry) entry.level = level;
       else if (platform.tools.get(action)) config.actions.push({ action, level });
-      else throw new Error(`Acción desconocida: ${action}`);
+      else throw new Error(`Unknown action: ${action}`);
       return save(config);
     },
 
     setOverride(scope, action, level) {
-      if (level !== null && !isLevel(level)) throw new Error(`Nivel de autonomía no válido: ${level}`);
+      if (level !== null && !isLevel(level)) throw new Error(`Invalid autonomy level: ${level}`);
       const target: Scope = {};
       const full = completeScope(scope ?? {});
       if (full.clientId) target.clientId = full.clientId;
       if (full.siteId) target.siteId = full.siteId;
-      if (!target.clientId && !target.siteId) throw new Error('Un override necesita un cliente o una tienda.');
+      if (!target.clientId && !target.siteId) throw new Error('An override needs a customer or a shop.');
 
       const config = clone(current());
       const index = config.overrides.findIndex((o) => o.action === action && sameTarget(o.scope, target));
@@ -146,19 +146,19 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
       const fullScope = completeScope(scope ?? {});
       const entry = config.actions.find((a) => a.action === action);
 
-      // 1. Techo por cascada.
+      // 1. Cascading ceiling.
       let ceiling: AutonomyLevel;
       let ceilingSource: PolicyEvaluation['ceilingSource'];
       let ceilingText: string;
       if (entry) {
         ceiling = entry.level;
         ceilingSource = 'default';
-        ceilingText = 'por defecto';
+        ceilingText = 'by default';
       } else {
         const isRead = platform.tools.get(action)?.risk === 'read';
         ceiling = isRead ? 'auto' : 'approve';
         ceilingSource = 'unconfigured';
-        ceilingText = isRead ? 'acción sin configurar, de lectura' : 'acción sin configurar';
+        ceilingText = isRead ? 'unconfigured action, read-only' : 'unconfigured action';
       }
 
       const clientOverride = fullScope.clientId
@@ -167,7 +167,7 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
       if (clientOverride) {
         ceiling = clientOverride.level;
         ceilingSource = 'client';
-        ceilingText = `override de cliente ${platform.directory.client(fullScope.clientId!)?.name ?? fullScope.clientId}`;
+        ceilingText = `client override ${platform.directory.client(fullScope.clientId!)?.name ?? fullScope.clientId}`;
       }
 
       const siteOverride = fullScope.siteId
@@ -176,12 +176,12 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
       if (siteOverride) {
         ceiling = siteOverride.level;
         ceilingSource = 'site';
-        ceilingText = `override de tienda ${platform.directory.describeScope({ siteId: fullScope.siteId })}`;
+        ceilingText = `site override ${platform.directory.describeScope({ siteId: fullScope.siteId })}`;
       }
 
       const base = { action, scope: fullScope, ceiling, ceilingSource };
 
-      // 2. Condiciones en orden: bloquean o bajan el techo; nunca lo suben.
+      // 2. Conditions in order: they block or lower the ceiling; they never raise it.
       const args: PredicateArgs = { action, input, scope: fullScope, caseId, platform };
       let level = ceiling;
       let matchedCondition: string | undefined;
@@ -189,19 +189,19 @@ export function createPolicyEngine(platform: PlatformApi): PolicyEngine {
       for (const condition of entry?.conditions ?? []) {
         if (!(await allPredicatesHold(condition.when, args))) continue;
         if (condition.decision === 'deny' || condition.decision === 'escalate') {
-          const verb = condition.decision === 'deny' ? 'Bloqueado' : 'Escalado';
+          const verb = condition.decision === 'deny' ? 'Blocked' : 'Escalated';
           return { ...base, decision: condition.decision, matchedCondition: condition.label, reason: `${verb}: ${condition.label}` };
         }
         if (rank(condition.decision) < rank(level)) {
           level = condition.decision;
           matchedCondition = condition.label;
-          lowered.push(`baja a ${level}: ${condition.label}`);
+          lowered.push(`lowered to ${level}: ${condition.label}`);
         }
       }
 
-      // 3. Decisión = techo final.
-      const tail = lowered.length ? lowered.join(' · ') : 'sin condiciones activas';
-      return { ...base, decision: level, matchedCondition, reason: `Techo ${ceiling} (${ceilingText}) · ${tail}` };
+      // 3. Decision = final ceiling.
+      const tail = lowered.length ? lowered.join(' · ') : 'no active conditions';
+      return { ...base, decision: level, matchedCondition, reason: `Ceiling ${ceiling} (${ceilingText}) · ${tail}` };
     },
 
     reset() {

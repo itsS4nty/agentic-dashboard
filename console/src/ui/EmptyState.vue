@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Estado vacío, centrado y sin iconos. `title`, `description?` (una línea gris), slot `action`.
- * `compact`: sin marco y alineado a la izquierda, para huecos dentro de otra pieza.
- * Slot `description` para una descripción con marcado.
+ * Empty state, centred and without icons. `title`, `description?` (one grey line), `action` slot.
+ * `compact`: no frame and left-aligned, for gaps inside another piece.
+ * `description` slot for a description with markup.
  */
 withDefaults(defineProps<{ title: string; description?: string; compact?: boolean }>(), {
   description: undefined,

@@ -1,4 +1,4 @@
-/** Utilidades pequeñas compartidas por los servicios de la plataforma. */
+/** Small utilities shared by the platform services. */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
@@ -28,17 +28,17 @@ export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Lee y parsea un YAML. Lanza con un mensaje claro si no existe o no es válido. */
+/** Reads and parses a YAML file. Throws a clear message if it is missing or invalid. */
 export function readYamlFile(path: string): any {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
   } catch {
-    throw new Error(`No se puede leer ${path}`);
+    throw new Error(`Cannot read ${path}`);
   }
   try {
     return parse(text);
   } catch (err) {
-    throw new Error(`YAML no válido en ${path}: ${errorMessage(err)}`);
+    throw new Error(`Invalid YAML in ${path}: ${errorMessage(err)}`);
   }
 }

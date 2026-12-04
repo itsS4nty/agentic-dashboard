@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Diff unificado en `pre.diff` (docs/DESIGN.md § 6 · Código). Líneas añadidas y quitadas con los
- * fondos de estado de `styles.css`, números de línea de antes y de después (sacados de las
- * cabeceras `@@`) y una fila por fichero. Las líneas `index`, `---` y `+++` no se pintan: el
- * nombre del fichero ya va en su fila.
- * API: `diff`; `title?` pinta un h3 con el resumen (+N −N) en la misma línea.
+ * Unified diff in `pre.diff` (docs/DESIGN.md § 6 · Code). Added and removed lines with the
+ * status backgrounds from `styles.css`, before and after line numbers (taken from the
+ * `@@` headers) and one row per file. The `index`, `---` and `+++` lines are not rendered: the
+ * file name is already on its row.
+ * API: `diff`; `title?` renders an h3 with the summary (+N −N) on the same line.
  */
 import { computed } from 'vue';
 
@@ -14,7 +14,7 @@ type Kind = 'file' | 'meta' | 'hunk' | 'add' | 'del' | 'ctx' | 'note';
 
 interface DiffLine {
   kind: Kind;
-  /** Signo (`+`, `-` o espacio) de las líneas de código; vacío en cabeceras. */
+  /** Sign (`+`, `-` or space) of code lines; empty on headers. */
   sign: string;
   text: string;
   before?: number;
@@ -31,7 +31,7 @@ const lines = computed<DiffLine[]>(() => {
   if (!raw) return [];
   let before = 0;
   let after = 0;
-  /* Líneas que quedan en el bloque `@@` en curso: mientras haya, nada es cabecera. */
+  /* Lines left in the current `@@` hunk: while there are any, nothing is a header. */
   let leftBefore = 0;
   let leftAfter = 0;
   let fileRow = false;
@@ -46,7 +46,7 @@ const lines = computed<DiffLine[]>(() => {
         continue;
       }
       if (HIDDEN.test(line)) {
-        // Diff sin cabecera git: el fichero sale de `+++ b/ruta`.
+        // Diff without a git header: the file comes from `+++ b/path`.
         if (line.startsWith('+++ ') && !fileRow) {
           out.push({ kind: 'file', sign: '', text: line.slice(4).replace(/^b\//, '') });
           fileRow = true;
@@ -117,9 +117,9 @@ const regionLabel = computed(() => props.title ?? 'Diff');
     <div v-if="title || lines.length" class="diff-block__head">
       <h3 v-if="title" class="diff-block__title">{{ title }}</h3>
       <p v-if="lines.length" class="diff-block__summary">
-        <span v-if="files > 0" class="diff-block__files">{{ files }} {{ files === 1 ? 'fichero' : 'ficheros' }}</span>
-        <span class="diff-block__count" :class="{ 'diff-block__count--add': added > 0 }">+{{ added }}<span class="sr-only"> {{ added === 1 ? 'línea añadida' : 'líneas añadidas' }}</span></span>
-        <span class="diff-block__count" :class="{ 'diff-block__count--del': removed > 0 }">−{{ removed }}<span class="sr-only"> {{ removed === 1 ? 'línea quitada' : 'líneas quitadas' }}</span></span>
+        <span v-if="files > 0" class="diff-block__files">{{ files }} {{ files === 1 ? 'file' : 'files' }}</span>
+        <span class="diff-block__count" :class="{ 'diff-block__count--add': added > 0 }">+{{ added }}<span class="sr-only"> {{ added === 1 ? 'line added' : 'lines added' }}</span></span>
+        <span class="diff-block__count" :class="{ 'diff-block__count--del': removed > 0 }">−{{ removed }}<span class="sr-only"> {{ removed === 1 ? 'line removed' : 'lines removed' }}</span></span>
       </p>
     </div>
 
@@ -135,7 +135,7 @@ const regionLabel = computed(() => props.title ?? 'Diff');
       class="dl"
       :class="CLASS[line.kind]"
     ><span class="dl__num" aria-hidden="true">{{ line.before ?? '' }}</span><span class="dl__num" aria-hidden="true">{{ line.after ?? '' }}</span><span class="dl__sign">{{ line.sign }}</span><span class="dl__code">{{ line.text || ' ' }}</span></span></pre>
-    <p v-else class="diff-block__empty">El PR no tiene cambios respecto a main.</p>
+    <p v-else class="diff-block__empty">The PR has no changes compared with main.</p>
   </div>
 </template>
 
@@ -219,7 +219,7 @@ const regionLabel = computed(() => props.title ?? 'Diff');
   color: var(--fg-muted);
 }
 
-/* Filas de cabecera a lo ancho: fichero, metadatos y bloques `@@`. */
+/* Full-width header rows: file, metadata and `@@` hunks. */
 .dl--file,
 .dl--meta,
 .dl--hunk {

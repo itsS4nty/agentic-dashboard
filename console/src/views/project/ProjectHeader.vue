@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * Cabecera de las vistas de proyecto sobre `ui/PageHeader`: `title`, `description` y slot `aside`
- * (a la derecha). API conservada: `antetitulo` se acepta pero no se pinta.
+ * Header of the project views on top of `ui/PageHeader`: `title`, `description` and an `aside` slot
+ * (on the right). API kept: `eyebrow` is accepted but not rendered.
  */
 import PageHeader from '../../ui/PageHeader.vue';
 
-defineProps<{ antetitulo?: string; title: string; description: string }>();
+defineProps<{ eyebrow?: string; title: string; description: string }>();
 </script>
 
 <template>

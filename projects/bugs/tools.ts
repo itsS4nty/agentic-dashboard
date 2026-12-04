@@ -1,9 +1,9 @@
 /**
- * Herramientas del agente de código sobre el repositorio real de terminal-pagos.
- * Las de lectura no cambian nada; las de código crean ramas y PRs. El agente nunca fusiona:
- * el PR lo fusiona una persona a mano en GitHub y el sondeo (sync.ts) hace el cierre en local.
- * Con GitHub conectado (github.ts), abrir el PR crea la rama `fix/…` y el PR en el repositorio de
- * la plataforma, con los cambios bajo `terminal-pagos/`, solo a través de la API.
+ * Code agent tools over the real payment-terminal repository.
+ * The read ones change nothing; the code ones create branches and PRs. The agent never merges:
+ * a person merges the PR by hand on GitHub and polling (sync.ts) does the close-out locally.
+ * With GitHub connected (github.ts), opening the PR creates the `fix/…` branch and the PR in the
+ * platform repository, with the changes under `payment-terminal/`, through the API only.
  */
 import type { PlatformApi, ToolDefinition, ToolResult } from '../../platform/contracts.ts';
 import { describeGitHubError, FIX_BRANCH_PREFIX, linkFor, PR_MARKER, REMOTE_DIR, type BranchFile } from './github.ts';
@@ -38,10 +38,10 @@ function branchProblem(branch: string): string | null {
     branch.includes('//') ||
     branch.endsWith('/') ||
     branch.endsWith('.lock');
-  if (invalid) return `Nombre de rama no válido: "${branch}". Usa algo como fix/descripcion-corta.`;
-  if (branch === 'main') return 'No se escribe directamente en main: trabaja en una rama fix/…';
+  if (invalid) return `Invalid branch name: "${branch}". Use something like fix/short-description.`;
+  if (branch === 'main') return 'No writing straight to main: work on a fix/… branch';
   if (!branch.startsWith(FIX_BRANCH_PREFIX) || branch.length <= FIX_BRANCH_PREFIX.length) {
-    return `La rama tiene que empezar por ${FIX_BRANCH_PREFIX} (por ejemplo, fix/descripcion-corta).`;
+    return `The branch must start with ${FIX_BRANCH_PREFIX} (for example, fix/short-description).`;
   }
   return null;
 }
@@ -51,13 +51,13 @@ function plural(n: number, one: string, many: string): string {
 }
 
 function testLine(run: TestSummary): string {
-  return `${run.passed} ${plural(run.passed, 'pasa', 'pasan')}, ${run.failed} ${plural(run.failed, 'falla', 'fallan')}`;
+  return `${run.passed} passed, ${run.failed} failed`;
 }
 
 function describeTestRun(branch: string, run: TestRun): string {
-  const lines = [`Tests en ${branch} (${TEST_COMMAND}): ${testLine(run)}.`];
-  if (run.failures.length) lines.push(`Tests que fallan: ${run.failures.map((name) => `«${name}»`).join(', ')}.`);
-  lines.push('', 'Salida:', clip(run.output, 3500));
+  const lines = [`Tests on ${branch} (${TEST_COMMAND}): ${testLine(run)}.`];
+  if (run.failures.length) lines.push(`Failing tests: ${run.failures.map((name) => `"${name}"`).join(', ')}.`);
+  lines.push('', 'Output:', clip(run.output, 3500));
   return lines.join('\n');
 }
 
@@ -79,8 +79,8 @@ function linkCaseToPr(platform: PlatformApi, caseId: string, prId: string): void
 }
 
 /**
- * Deja en la rama un commit que sube la versión de parche respecto a main, para que fusionar sea
- * publicar. Si la rama ya lleva otra versión (commit anterior o cambio del agente), no hace nada.
+ * Leaves on the branch a commit that bumps the patch version relative to main, so that merging is
+ * releasing. If the branch already carries another version (earlier commit or agent change), does nothing.
  */
 async function ensureReleaseCommit(repo: TerminalRepo, branch: string): Promise<string | null> {
   const mainVersion = await repo.readVersion();
@@ -94,7 +94,7 @@ async function ensureReleaseCommit(repo: TerminalRepo, branch: string): Promise<
   });
 }
 
-/** Ficheros de la rama que cambian respecto a main, con su contenido final (null = borrado). */
+/** Files on the branch that differ from main, with their final content (null = deleted). */
 async function changedFiles(repo: TerminalRepo, branch: string): Promise<BranchFile[]> {
   const { stdout } = await repo.git(['diff', '--name-status', '--no-renames', '-z', `main...${branch}`]);
   const parts = stdout.split('\0').filter(Boolean);
@@ -114,24 +114,24 @@ async function changedFiles(repo: TerminalRepo, branch: string): Promise<BranchF
   return files;
 }
 
-/** Mensaje del commit en GitHub: los mensajes de los commits de la rama, en orden. */
+/** Commit message on GitHub: the messages of the branch commits, in order. */
 async function branchMessage(repo: TerminalRepo, branch: string, title: string): Promise<string> {
   const { stdout } = await repo.git(['log', '--reverse', '--format=%B', `main..${branch}`]);
   return stdout.trim() || title;
 }
 
-/** Cuerpo del PR en GitHub: descripción del agente, tests en local y la marca de la demo. */
+/** PR body on GitHub: agent description, local tests and the demo marker. */
 function pullBody(description: string, before: TestSummary, after: TestSummary, branch: string): string {
   return [
     description,
     '',
     '---',
     '',
-    `**Tests en local** · \`main\`: ${testLine(before)} → \`${branch}\`: ${testLine(after)}.`,
+    `**Local tests** · \`main\`: ${testLine(before)} → \`${branch}\`: ${testLine(after)}.`,
     '',
-    `**Fusión manual.** Este PR lo abre el agente de código de la demo con los cambios en \`${REMOTE_DIR}/\`. ` +
-      'El agente no lo fusiona: una persona lo revisa y lo fusiona a mano aquí, en GitHub. Al detectar la fusión, ' +
-      `la demo publica la versión nueva de ${COMPONENT} y la despliega en los datáfonos.`,
+    `**Merged by hand.** The demo's code agent opens this PR with the changes in \`${REMOTE_DIR}/\`. ` +
+      'The agent does not merge it: a person reviews it and merges it by hand here, on GitHub. Once the merge is detected, ' +
+      `the demo releases the new version of ${COMPONENT} and rolls it out to the payment terminals.`,
     '',
     PR_MARKER,
   ].join('\n');
@@ -142,15 +142,15 @@ const listFiles: ToolDefinition<Record<string, never>> = {
   project: PROJECT_ID,
   risk: 'read',
   description:
-    'Lista los ficheros del repositorio terminal-pagos (rama main) con su número de líneas. No incluye .git ni node_modules.',
+    'Lists the files of the payment-terminal repository (main branch) with their line counts. Does not include .git or node_modules.',
   inputSchema: { type: 'object', properties: {} },
   async handler(_input, { platform }) {
     const repo = repoFor(platform);
     const files = await repo.exclusive(() => repo.listFiles());
     return {
       ok: true,
-      content: `Repositorio ${COMPONENT} (main), ${files.length} ficheros:\n${files
-        .map((file) => `- ${file.path} (${file.lines} líneas)`)
+      content: `Repository ${COMPONENT} (main), ${files.length} files:\n${files
+        .map((file) => `- ${file.path} (${file.lines} lines)`)
         .join('\n')}`,
       data: { files },
     };
@@ -162,11 +162,11 @@ const readFileTool: ToolDefinition<{ path: string }> = {
   project: PROJECT_ID,
   risk: 'read',
   description:
-    'Lee un fichero del repositorio terminal-pagos en la rama main y lo devuelve con números de línea. ' +
-    '`path` es relativo a la raíz del repositorio (por ejemplo, src/terminal.ts). Rechaza rutas fuera del repositorio.',
+    'Reads a file of the payment-terminal repository on the main branch and returns it with line numbers. ' +
+    '`path` is relative to the repository root (for example, src/terminal.ts). Rejects paths outside the repository.',
   inputSchema: {
     type: 'object',
-    properties: { path: { type: 'string', description: 'Ruta relativa a la raíz del repositorio.' } },
+    properties: { path: { type: 'string', description: 'Path relative to the repository root.' } },
     required: ['path'],
   },
   async handler(input, { platform }) {
@@ -180,7 +180,7 @@ const readFileTool: ToolDefinition<{ path: string }> = {
       const numbered = lines.map((line, i) => `${String(i + 1).padStart(width, ' ')} | ${line}`).join('\n');
       return {
         ok: true,
-        content: `${relative} (${lines.length} líneas, rama main):\n${numbered}`,
+        content: `${relative} (${lines.length} lines, main branch):\n${numbered}`,
         data: { path: relative, content },
       };
     } catch (error) {
@@ -194,26 +194,26 @@ const searchCode: ToolDefinition<{ query: string }> = {
   project: PROJECT_ID,
   risk: 'read',
   description:
-    'Busca un texto (sin distinguir mayúsculas) en todos los ficheros del repositorio terminal-pagos en main y ' +
-    'devuelve las líneas que lo contienen como fichero:línea. Sirve para localizar dónde se gestiona un síntoma.',
+    'Searches for a text (case-insensitive) in every file of the payment-terminal repository on main and ' +
+    'returns the lines containing it as file:line. Useful for finding where a symptom is handled.',
   inputSchema: {
     type: 'object',
-    properties: { query: { type: 'string', description: 'Texto literal a buscar, por ejemplo "timeout".' } },
+    properties: { query: { type: 'string', description: 'Literal text to search for, for example "timeout".' } },
     required: ['query'],
   },
   async handler(input, { platform }) {
     const query = text(input?.query);
-    if (query.length < 2) return fail('La búsqueda necesita al menos 2 caracteres.');
+    if (query.length < 2) return fail('The search needs at least 2 characters.');
     const repo = repoFor(platform);
     const { matches, truncated } = await repo.exclusive(() => repo.search(query));
     if (!matches.length) {
-      return { ok: true, content: `Sin coincidencias para «${query}» en ${COMPONENT}.`, data: { query, matches } };
+      return { ok: true, content: `No matches for "${query}" in ${COMPONENT}.`, data: { query, matches } };
     }
     const lines = matches.map((match) => `${match.path}:${match.line}: ${match.text}`);
     return {
       ok: true,
       content:
-        `${matches.length} coincidencias para «${query}»${truncated ? ' (mostrando las primeras)' : ''}:\n` +
+        `${matches.length} matches for "${query}"${truncated ? ' (showing the first ones)' : ''}:\n` +
         lines.join('\n'),
       data: { query, matches, truncated },
     };
@@ -225,19 +225,19 @@ const runTests: ToolDefinition<{ branch?: string }> = {
   project: PROJECT_ID,
   risk: 'read',
   description:
-    `Ejecuta los tests de terminal-pagos (${TEST_COMMAND}) en main o en la rama indicada y devuelve cuántos ` +
-    'pasan, cuántos fallan, qué tests fallan y la salida. Úsala para reproducir un bug antes de tocar código y ' +
-    'para comprobar un arreglo antes de abrir un PR.',
+    `Runs the payment-terminal tests (${TEST_COMMAND}) on main or on the given branch and returns how many ` +
+    'pass, how many fail, which tests fail and the output. Use it to reproduce a bug before touching code and ' +
+    'to check a fix before opening a PR.',
   inputSchema: {
     type: 'object',
-    properties: { branch: { type: 'string', description: 'Rama sobre la que ejecutar los tests. Por defecto, main.' } },
+    properties: { branch: { type: 'string', description: 'Branch to run the tests on. Defaults to main.' } },
   },
   async handler(input, { platform }) {
     const branch = text(input?.branch) || 'main';
     const repo = repoFor(platform);
     return repo.exclusive(async () => {
       if (branch !== 'main' && (branchProblem(branch) || !(await repo.branchExists(branch)))) {
-        return fail(`La rama "${branch}" no existe. Ramas disponibles: ${(await repo.branches()).join(', ')}.`);
+        return fail(`Branch "${branch}" does not exist. Available branches: ${(await repo.branches()).join(', ')}.`);
       }
       const run = await repo.onBranch(branch, () => repo.runTests());
       return { ok: true, content: describeTestRun(branch, run), data: { branch, ...run } };
@@ -256,45 +256,45 @@ const proposeFix: ToolDefinition<ProposeFixInput> = {
   project: PROJECT_ID,
   risk: 'code',
   description:
-    'Crea una rama desde main (o añade un commit si la rama ya existe), escribe el contenido COMPLETO de cada ' +
-    'fichero indicado y hace commit. Nunca toca main. Devuelve el diff acumulado de la rama contra main. ' +
-    'La rama tiene que empezar por fix/. Cambia solo lo imprescindible para arreglar el bug.',
+    'Creates a branch from main (or adds a commit if the branch already exists), writes the COMPLETE content of each ' +
+    'given file and commits. It never touches main. Returns the cumulative diff of the branch against main. ' +
+    'The branch must start with fix/. Change only what is strictly needed to fix the bug.',
   inputSchema: {
     type: 'object',
     properties: {
-      branch: { type: 'string', description: 'Nombre de la rama, por ejemplo fix/terminal-timeout.' },
+      branch: { type: 'string', description: 'Branch name, for example fix/terminal-timeout.' },
       files: {
         type: 'array',
-        description: 'Ficheros a escribir, cada uno con su contenido completo final.',
+        description: 'Files to write, each with its complete final content.',
         items: {
           type: 'object',
           properties: {
-            path: { type: 'string', description: 'Ruta relativa a la raíz del repositorio.' },
-            content: { type: 'string', description: 'Contenido completo del fichero.' },
+            path: { type: 'string', description: 'Path relative to the repository root.' },
+            content: { type: 'string', description: 'Complete content of the file.' },
           },
           required: ['path', 'content'],
         },
       },
-      commitMessage: { type: 'string', description: 'Mensaje de commit: primera línea corta y explicación del porqué.' },
+      commitMessage: { type: 'string', description: 'Commit message: short first line and an explanation of why.' },
     },
     required: ['branch', 'files', 'commitMessage'],
   },
   describe(input) {
     const paths = Array.isArray(input?.files) ? input.files.map((file) => file?.path).join(', ') : '';
-    return `Crear commit en la rama ${input?.branch} (${paths})`;
+    return `Create a commit on branch ${input?.branch} (${paths})`;
   },
   async handler(input, { platform }) {
     const branch = text(input?.branch);
     const problem = branchProblem(branch);
     if (problem) return fail(problem);
     const files = Array.isArray(input?.files) ? input.files : [];
-    if (!files.length) return fail('Indica al menos un fichero con su contenido completo.');
-    if (files.length > MAX_FILES_PER_FIX) return fail(`Demasiados ficheros (${files.length}); un arreglo mínimo no debería tocar tantos.`);
+    if (!files.length) return fail('Give at least one file with its complete content.');
+    if (files.length > MAX_FILES_PER_FIX) return fail(`Too many files (${files.length}); a minimal fix should not touch that many.`);
     if (files.some((file) => typeof file?.path !== 'string' || typeof file?.content !== 'string')) {
-      return fail('Cada fichero necesita "path" y "content" como texto.');
+      return fail('Each file needs "path" and "content" as text.');
     }
     const commitMessage = text(input?.commitMessage);
-    if (!commitMessage) return fail('Falta commitMessage.');
+    if (!commitMessage) return fail('commitMessage is missing.');
 
     const repo = repoFor(platform);
     return repo.exclusive(async () => {
@@ -326,19 +326,19 @@ const proposeFix: ToolDefinition<ProposeFixInput> = {
 
       if (!commit && !existed) {
         await repo.git(['branch', '-q', '-D', branch]);
-        return fail('Los ficheros propuestos son idénticos a main: no hay nada que cambiar.');
+        return fail('The proposed files are identical to main: there is nothing to change.');
       }
 
       const diff = await repo.diff(branch);
       saveState(platform, { branches: await repo.branches() });
       const { added, removed } = diffStats(diff);
       const headline = commit
-        ? `Commit ${commit} en la rama ${branch} (${existed ? 'rama existente' : 'nueva, creada desde main'}): ${paths.join(', ')}.`
-        : `La rama ${branch} ya contenía exactamente estos cambios; no hay commit nuevo.`;
+        ? `Commit ${commit} on branch ${branch} (${existed ? 'existing branch' : 'new, created from main'}): ${paths.join(', ')}.`
+        : `Branch ${branch} already contained exactly these changes; there is no new commit.`;
 
       return {
         ok: true,
-        content: `${headline}\nDiff contra main: +${added} −${removed} líneas.\n\n${clip(diff, 4000)}`,
+        content: `${headline}\nDiff against main: +${added} −${removed} lines.\n\n${clip(diff, 4000)}`,
         data: { branch, commit, files: paths, diff },
       };
     });
@@ -356,22 +356,22 @@ const openPr: ToolDefinition<OpenPrInput> = {
   project: PROJECT_ID,
   risk: 'code',
   description:
-    'Abre un pull request de la rama hacia main: ejecuta los tests en main y en la rama, añade a la rama un commit ' +
-    'que sube la versión de parche (así fusionar es publicar), calcula el diff y registra el PR. Si hay un ' +
-    'repositorio de GitHub conectado, crea allí la rama y el PR. Si en la rama falla algún test, el PR no se ' +
-    'abre. Es el último paso del agente: el PR lo revisa y lo fusiona una persona a mano en GitHub. ' +
-    'La descripción debe explicar diagnóstico, causa raíz, arreglo y resultado de los tests antes y después.',
+    'Opens a pull request from the branch into main: runs the tests on main and on the branch, adds to the branch a commit ' +
+    'that bumps the patch version (so merging is releasing), computes the diff and records the PR. If a ' +
+    'GitHub repository is connected, it creates the branch and the PR there. If any test fails on the branch, the PR is not ' +
+    'opened. It is the last step of the agent: a person reviews the PR and merges it by hand on GitHub. ' +
+    'The description must explain diagnosis, root cause, fix and test results before and after.',
   inputSchema: {
     type: 'object',
     properties: {
-      branch: { type: 'string', description: 'Rama con el arreglo.' },
-      title: { type: 'string', description: 'Título corto del PR.' },
-      description: { type: 'string', description: 'Descripción para quien revisa: diagnóstico, causa, arreglo y tests.' },
+      branch: { type: 'string', description: 'Branch with the fix.' },
+      title: { type: 'string', description: 'Short PR title.' },
+      description: { type: 'string', description: 'Description for the reviewer: diagnosis, cause, fix and tests.' },
     },
     required: ['branch', 'title', 'description'],
   },
   describe(input) {
-    return `Abrir PR «${input?.title}» desde ${input?.branch}`;
+    return `Open PR "${input?.title}" from ${input?.branch}`;
   },
   async handler(input, { platform, caseId }) {
     const branch = text(input?.branch);
@@ -379,24 +379,24 @@ const openPr: ToolDefinition<OpenPrInput> = {
     if (problem) return fail(problem);
     const title = text(input?.title);
     const description = text(input?.description);
-    if (!title) return fail('Falta el título del PR.');
-    if (!description) return fail('Falta la descripción del PR: explica diagnóstico, causa raíz y arreglo.');
+    if (!title) return fail('The PR title is missing.');
+    if (!description) return fail('The PR description is missing: explain diagnosis, root cause and fix.');
 
     const repo = repoFor(platform);
     const link = linkFor(platform);
     const result = await repo.exclusive(async (): Promise<ToolResult> => {
       if (!(await repo.branchExists(branch))) {
-        return fail(`La rama ${branch} no existe. Crea antes el arreglo con bugs_propose_fix.`);
+        return fail(`Branch ${branch} does not exist. Create the fix first with bugs_propose_fix.`);
       }
       const changes = await repo.diff(branch);
-      if (!changes.trim()) return fail(`La rama ${branch} no tiene cambios respecto a main.`);
+      if (!changes.trim()) return fail(`Branch ${branch} has no changes relative to main.`);
 
       const before = await repo.runTests();
       const after = await repo.onBranch(branch, () => repo.runTests());
       if (after.failed > 0) {
         return fail(
-          `No se abre el PR: en la rama ${branch} ${plural(after.failed, 'falla 1 test', `fallan ${after.failed} tests`)}. ` +
-            `Corrige el arreglo y vuelve a comprobarlo.\n\n${describeTestRun(branch, after)}`,
+          `The PR is not opened: on branch ${branch} ${plural(after.failed, '1 test fails', `${after.failed} tests fail`)}. ` +
+            `Correct the fix and check it again.\n\n${describeTestRun(branch, after)}`,
           { branch, testsAfter: toSummary(after) },
         );
       }
@@ -422,7 +422,7 @@ const openPr: ToolDefinition<OpenPrInput> = {
           });
         } catch (error) {
           return fail(
-            `Los tests pasan en ${branch}, pero no se ha podido abrir el PR en GitHub: ${describeGitHubError(error)}`,
+            `Tests pass on ${branch}, but the PR could not be opened on GitHub: ${describeGitHubError(error)}`,
             { branch, testsAfter: toSummary(after) },
           );
         }
@@ -453,14 +453,14 @@ const openPr: ToolDefinition<OpenPrInput> = {
       return {
         ok: true,
         content:
-          `${existing ? 'Actualizado' : 'Abierto'} ${pr.id} «${title}» (${branch} → main).\n` +
-          (github ? `En GitHub: #${github.number} ${github.url} (cambios en ${REMOTE_DIR}/; valen los tests de aquí).\n` : '') +
-          `Tests en main: ${testLine(before)}. Tests en la rama: ${testLine(after)}.\n` +
-          `${release ? 'Añadido a la rama el commit de versión' : 'La rama ya incluía la versión'}: al fusionar se publica ${COMPONENT} ${version}.\n` +
-          `Diff: +${added} −${removed} líneas.\n` +
+          `${existing ? 'Updated' : 'Opened'} ${pr.id} "${title}" (${branch} → main).\n` +
+          (github ? `On GitHub: #${github.number} ${github.url} (changes in ${REMOTE_DIR}/; the tests run here are the ones that count).\n` : '') +
+          `Tests on main: ${testLine(before)}. Tests on the branch: ${testLine(after)}.\n` +
+          `${release ? 'Version commit added to the branch' : 'The branch already included the version'}: merging releases ${COMPONENT} ${version}.\n` +
+          `Diff: +${added} −${removed} lines.\n` +
           (github
-            ? `El PR queda abierto: lo revisa y lo fusiona una persona a mano en GitHub. Tu trabajo termina aquí; no intentes fusionarlo.`
-            : `El PR queda abierto para revisión humana (sin GitHub conectado no se fusiona desde aquí). Tu trabajo termina aquí.`),
+            ? `The PR stays open: a person reviews it and merges it by hand on GitHub. Your work ends here; do not try to merge it.`
+            : `The PR stays open for human review (without GitHub connected it is not merged from here). Your work ends here.`),
         data: {
           id: pr.id,
           branch,
@@ -487,12 +487,12 @@ interface MergeOutcome {
 
 const now = () => new Date().toISOString();
 
-/** Sustituye un PR en el estado más reciente (sin await entre leer y guardar). */
+/** Replaces a PR in the latest state (no await between reading and saving). */
 function replacePr(platform: PlatformApi, pr: PullRequest, patch: Partial<Parameters<typeof saveState>[1]> = {}): void {
   saveState(platform, { ...patch, prs: getState(platform).prs.map((item) => (item.id === pr.id ? pr : item)) });
 }
 
-/** Si main no ha cambiado de versión con la fusión (PR sin commit de versión), la publica con un commit. */
+/** If the merge did not change the version of main (PR without version commit), releases it with a commit. */
 async function releaseIfNeeded(repo: TerminalRepo, previousVersion: string): Promise<{ version: string; committed: boolean }> {
   const current = await repo.readVersion();
   if (current !== previousVersion) return { version: current, committed: false };
@@ -509,21 +509,21 @@ async function mergeLocally(platform: PlatformApi, repo: TerminalRepo, pr: PullR
     return {
       result: {
         ok: true,
-        content: `${pr.id}${pr.github ? ` (#${pr.github.number})` : ''} ya estaba fusionado; ${COMPONENT} está en ${state.version}.`,
+        content: `${pr.id}${pr.github ? ` (#${pr.github.number})` : ''} was already merged; ${COMPONENT} is at ${state.version}.`,
         data: { prId: pr.id, branch: pr.branch, newVersion: state.version, alreadyMerged: true },
       },
     };
   }
-  if (!(await repo.branchExists(pr.branch))) return { result: fail(`La rama ${pr.branch} de ${pr.id} ya no existe.`) };
+  if (!(await repo.branchExists(pr.branch))) return { result: fail(`Branch ${pr.branch} of ${pr.id} no longer exists.`) };
 
   await repo.checkoutMain();
   const previousVersion = await repo.readVersion();
-  const merge = await repo.git(['merge', '--no-ff', '--no-edit', '-m', `Fusiona ${pr.id}: ${pr.title}`, pr.branch], {
+  const merge = await repo.git(['merge', '--no-ff', '--no-edit', '-m', `Merge ${pr.id}: ${pr.title}`, pr.branch], {
     allowFailure: true,
   });
   if (merge.code !== 0) {
     await repo.git(['merge', '--abort'], { allowFailure: true });
-    return { result: fail(`No se puede fusionar ${pr.id} automáticamente:\n${(merge.stderr || merge.stdout).trim()}`) };
+    return { result: fail(`${pr.id} cannot be merged automatically:\n${(merge.stderr || merge.stdout).trim()}`) };
   }
 
   const { version: newVersion } = await releaseIfNeeded(repo, previousVersion);
@@ -536,32 +536,32 @@ async function mergeLocally(platform: PlatformApi, repo: TerminalRepo, pr: PullR
     result: {
       ok: true,
       content:
-        `${pr.id}${pr.github ? ` (#${pr.github.number}, fusionado a mano en GitHub)` : ''} fusionado en main (commit ${commit}). ` +
-        `${COMPONENT} pasa de ${previousVersion} a ${newVersion}; la nueva versión se desplegará en los datáfonos.`,
+        `${pr.id}${pr.github ? ` (#${pr.github.number}, merged by hand on GitHub)` : ''} merged into main (commit ${commit}). ` +
+        `${COMPONENT} goes from ${previousVersion} to ${newVersion}; the new version will be rolled out to the payment terminals.`,
       data: { prId: pr.id, branch: pr.branch, previousVersion, newVersion, commit, github: merged.github },
     },
   };
 }
 
 /**
- * Cierre de un PR que una persona ha fusionado a mano en GitHub (lo llama el sondeo, sync.ts; el
- * smoke lo llama directamente para simular esa fusión). No hace NINGUNA operación remota: fusiona la
- * rama en el `main` del repositorio local, publica la versión de parche y emite `code.fix_merged`
- * (dispositivo la despliega en los datáfonos). Es idempotente: si ya estaba fusionado, no repite nada.
+ * Close-out of a PR that a person has merged by hand on GitHub (called by polling, sync.ts; the
+ * smoke test calls it directly to simulate that merge). Performs NO remote operation: merges the
+ * branch into the local repository's `main`, releases the patch version and emits `code.fix_merged`
+ * (Devices rolls it out to the payment terminals). It is idempotent: if already merged, nothing is repeated.
  */
 export async function closeMergedPullRequest(platform: PlatformApi, prId: string): Promise<ToolResult> {
   const repo = repoFor(platform);
   const outcome = await repo.exclusive(async (): Promise<MergeOutcome> => {
     const state = getState(platform);
     const pr = state.prs.find((item) => item.id === prId);
-    if (!pr) return { result: fail(`No existe el PR "${prId}". PRs: ${state.prs.map((item) => item.id).join(', ') || 'ninguno'}.`) };
+    if (!pr) return { result: fail(`PR "${prId}" does not exist. PRs: ${state.prs.map((item) => item.id).join(', ') || 'none'}.`) };
     if (pr.status === 'closed') {
-      return { result: fail(`${pr.id} está cerrado sin fusionar${pr.github ? ' en GitHub' : ''}; no se puede fusionar.`) };
+      return { result: fail(`${pr.id} is closed without merging${pr.github ? ' on GitHub' : ''}; it cannot be merged.`) };
     }
     return mergeLocally(platform, repo, pr);
   });
 
-  // Fuera del cerrojo: las reglas de otros proyectos pueden tardar o volver a llamar aquí.
+  // Outside the lock: rules from other projects may take a while or call back into here.
   if (outcome.merged && outcome.newVersion) {
     await platform.rules.emit('code.fix_merged', {
       component: COMPONENT,

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * Estado vacío de las vistas de proyecto sobre `ui/EmptyState`: el motivo, una línea de ayuda y
- * un botón por escenario que lo llena. Cada botón emite el evento global `abrir-director`
- * (detail = nombre del escenario); App.vue abre el director y lleva el foco a ese escenario.
- * API conservada: `title`, `scenarios`, `hint`, `compact`.
+ * Empty state of the project views on top of `ui/EmptyState`: the reason, one line of help and
+ * one button per scenario that fills it. Each button emits the global `open-director` event
+ * (detail = scenario name); App.vue opens the director and moves focus to that scenario.
+ * API kept: `title`, `scenarios`, `hint`, `compact`.
  */
 import { computed } from 'vue';
 import Button from '../../ui/Button.vue';
@@ -11,11 +11,11 @@ import UiEmptyState from '../../ui/EmptyState.vue';
 
 const props = defineProps<{ title: string; scenarios: string[]; hint?: string; compact?: boolean }>();
 
-/* Como título centrado va sin punto final; en la versión compacta es una frase. */
+/* As a centred title it has no full stop; in the compact version it is a sentence. */
 const title = computed(() => (props.compact ? props.title : props.title.replace(/\.$/, '')));
 
 function openDirector(scenario: string) {
-  window.dispatchEvent(new CustomEvent('abrir-director', { detail: scenario }));
+  window.dispatchEvent(new CustomEvent('open-director', { detail: scenario }));
 }
 </script>
 
@@ -26,7 +26,7 @@ function openDirector(scenario: string) {
         v-for="scenario in scenarios"
         :key="scenario"
         size="sm"
-        :title="`Abrir «${scenario}» en el director de demo`"
+        :title="`Open ‘${scenario}’ in the demo director`"
         @click="openDirector(scenario)"
       >
         {{ scenario }}

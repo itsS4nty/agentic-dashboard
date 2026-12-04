@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Cifra con etiqueta. `label`, `value`, `hint?` (línea gris), `tone` (default · success · warning ·
- * danger: colorea solo el valor). `size` hereda el de `StatGrid` (md 24px · sm 20px).
- * Slots: default (sustituye al valor), `hint`, `label`.
+ * Labelled figure. `label`, `value`, `hint?` (grey line), `tone` (default · success · warning ·
+ * danger: colours only the value). `size` is inherited from `StatGrid` (md 24px · sm 20px).
+ * Slots: default (replaces the value), `hint`, `label`.
  */
 import { computed, inject } from 'vue';
 import { STAT_SIZE_KEY } from './stat-context.ts';
@@ -39,8 +39,8 @@ const display = computed(() => (props.value === null || props.value === undefine
 
 <style scoped>
 /*
- * Dentro de StatGrid cada cifra ocupa tres filas de la rejilla (etiqueta, valor, pista) con subgrid:
- * si una etiqueta pasa a dos líneas, los valores de esa fila siguen alineados.
+ * Inside StatGrid each figure takes three grid rows (label, value, hint) with subgrid:
+ * if a label wraps to two lines, the values in that row stay aligned.
  */
 .stat {
   display: grid;
@@ -57,7 +57,7 @@ const display = computed(() => (props.value === null || props.value === undefine
 .stat--sm {
   padding: 12px 16px;
 }
-/* Márgenes en vez de row-gap: una fila de pistas vacía no añade aire. */
+/* Margins instead of row-gap: an empty row of hints adds no space. */
 .stat--md .stat__value,
 .stat--md .stat__hint {
   margin-top: 4px;

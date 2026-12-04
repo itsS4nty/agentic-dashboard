@@ -1,4 +1,4 @@
-/** Métricas calculadas a demanda desde casos, aprobaciones y trazas. */
+/** Metrics computed on demand from cases, approvals and traces. */
 import type { Metrics, PlatformApi } from './contracts.ts';
 import { readFeedback } from './approvals.ts';
 

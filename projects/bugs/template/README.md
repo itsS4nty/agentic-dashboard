@@ -1,13 +1,13 @@
-# terminal-pagos
+# payment-terminal
 
-Software de cobro que ejecutan los datáfonos de las tiendas.
+Payment software that runs on the shops' payment terminals.
 
-- `src/terminal.ts` — máquina de estados del terminal: `idle → processing → idle`.
-  Solo hay un cobro a la vez; si llega otro mientras hay uno en curso, responde
-  "Terminal ocupado".
-- `src/protocol.ts` — protocolo con el lector de tarjetas y un lector simulado con
-  latencia para los tests.
-- `test/` — tests con `node:test`.
+- `src/terminal.ts` — the terminal's state machine: `idle → processing → idle`.
+  There is only one payment at a time; if another arrives while one is in progress, it answers
+  "Terminal busy".
+- `src/protocol.ts` — protocol with the card reader, plus a simulated reader with
+  latency for the tests.
+- `test/` — tests with `node:test`.
 
 ## Tests
 
@@ -15,7 +15,7 @@ Software de cobro que ejecutan los datáfonos de las tiendas.
 node --import tsx --test test/*.test.ts
 ```
 
-## Versiones
+## Versions
 
-La versión publicada es la de `package.json`. Dispositivo despliega cada versión nueva en los
-datáfonos de tienda.
+The released version is the one in `package.json`. Devices deploys each new version to the
+shops' payment terminals.

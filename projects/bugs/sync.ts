@@ -1,10 +1,10 @@
 /**
- * Seguimiento de los PRs abiertos en GitHub: estado (abierto, fusionado, cerrado) y, si el
- * repositorio tiene CI, su resultado.
+ * Follow-up of PRs opened on GitHub: status (open, merged, closed) and, if the repository
+ * has CI, its result.
  *
- * El agente nunca fusiona: los PRs los fusiona una persona a mano en GitHub. Cuando el sondeo ve un PR
- * fusionado, hace el cierre en local sin tocar GitHub (`closeMergedPullRequest`: fusión en el `main`
- * local, versión nueva y `code.fix_merged`). Si lo cierran sin fusionar, el PR queda cerrado.
+ * The agent never merges: a person merges PRs by hand on GitHub. When polling sees a merged PR,
+ * it does the close-out locally without touching GitHub (`closeMergedPullRequest`: merge into the
+ * local `main`, new version and `code.fix_merged`). If it is closed without merging, the PR stays closed.
  */
 import type { PlatformApi } from '../../platform/contracts.ts';
 import { describeGitHubError, linkFor, type RemotePull } from './github.ts';
@@ -21,8 +21,8 @@ async function closeMerged(platform: PlatformApi, pr: PullRequest): Promise<void
   noteOnCase(
     platform,
     pr,
-    `${pr.id} (#${pr.github?.number}) fusionado a mano en GitHub`,
-    result.ok ? result.content : `No se ha completado el cierre: ${result.content}`,
+    `${pr.id} (#${pr.github?.number}) merged by hand on GitHub`,
+    result.ok ? result.content : `The close-out did not complete: ${result.content}`,
   );
 }
 
@@ -31,12 +31,12 @@ async function closeUnmerged(platform: PlatformApi, pr: PullRequest): Promise<vo
   if (!current || current.status !== 'open') return;
   const closed: PullRequest = { ...current, status: 'closed', closedAt: new Date().toISOString() };
   saveState(platform, { prs: getState(platform).prs.map((item) => (item.id === closed.id ? closed : item)) });
-  noteOnCase(platform, pr, `${pr.id} (#${pr.github?.number}) cerrado en GitHub sin fusionar`);
+  noteOnCase(platform, pr, `${pr.id} (#${pr.github?.number}) closed on GitHub without merging`);
 }
 
 /**
- * Un sondeo: revisa cada PR abierto en GitHub. Devuelve si quedan PRs abiertos que seguir.
- * El servidor lo llama cada ~10 s; las comprobaciones pueden llamarlo a mano.
+ * One poll: checks each PR open on GitHub. Returns whether there are open PRs left to follow.
+ * The server calls it every ~10 s; checks can call it manually.
  */
 export async function syncGitHub(platform: PlatformApi): Promise<boolean> {
   const link = linkFor(platform);
@@ -48,7 +48,7 @@ export async function syncGitHub(platform: PlatformApi): Promise<boolean> {
     try {
       remote = await link.getPull(pr.github!.number);
     } catch (error) {
-      console.warn(`[bugs] No se puede consultar ${pr.id} en GitHub: ${describeGitHubError(error)}`);
+      console.warn(`[bugs] Cannot query ${pr.id} on GitHub: ${describeGitHubError(error)}`);
       continue;
     }
 
@@ -69,8 +69,8 @@ export async function syncGitHub(platform: PlatformApi): Promise<boolean> {
     }
   }
 
-  // Fusionados con la CI aún en curso: se sigue su resultado hasta que termine. Sin CI en el
-  // repositorio (`none`, lo normal en la demo) no hay nada que seguir y el sondeo se para.
+  // Merged with CI still running: its result is followed until it finishes. With no CI in the
+  // repository (`none`, the norm in the demo) there is nothing to follow and polling stops.
   for (const pr of getState(platform).prs.filter((item) => item.status === 'merged' && item.github?.ci === 'pending' && item.headSha)) {
     const ci = await link.ciStatus(pr.headSha!);
     const current = getState(platform).prs.find((item) => item.id === pr.id);

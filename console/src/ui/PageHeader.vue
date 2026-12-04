@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Cabecera de página: `title` (h1, 24px 600), `description?` (una línea gris) y slot `actions`
- * a la derecha. Slot `description` para una descripción con marcado.
+ * Page header: `title` (h1, 24px 600), `description?` (one grey line) and an `actions` slot
+ * on the right. `description` slot for a description with markup.
  */
 withDefaults(defineProps<{ title: string; description?: string }>(), { description: undefined });
 </script>

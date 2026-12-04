@@ -1,6 +1,6 @@
 /**
- * Proveedor simulado: sin red. Ejecuta el guion registrado para cada agente y estima
- * tokens y coste como si fuera real, para que la consola cuente la misma historia.
+ * Simulated provider: no network. Runs the script registered for each agent and estimates
+ * tokens and cost as if it were real, so that the console tells the same story.
  */
 import { randomUUID } from 'node:crypto';
 import type Anthropic from '@anthropic-ai/sdk';
@@ -17,7 +17,7 @@ import { costUsd, type ModelsConfig } from '../models.ts';
 import { sleep } from '../util.ts';
 
 export interface MockLlmClient extends LlmClient {
-  /** El runtime lo llama tras cada tanda de herramientas (§ 4.12). */
+  /** The runtime calls it after each batch of tools (§ 4.12). */
   recordToolResults(caseId: string, results: MockToolResult[]): void;
 }
 
@@ -30,12 +30,12 @@ export interface MockOptions {
 
 export function createMockClient({ models, platform, latencyMs, fast }: MockOptions): MockLlmClient {
   const scripts = new Map<string, MockScript>();
-  /** caseId → tandas de resultados de la ejecución en curso. */
+  /** caseId → result batches of the current run. */
   const batches = new Map<string, MockToolResult[][]>();
 
   return {
     provider: 'mock',
-    label: 'Simulado · sin IA real',
+    label: 'Simulated · no real AI',
     modelFor: (tier) => models.tiers[tier].anthropic,
 
     registerMock(agentId, script) {
@@ -56,12 +56,12 @@ export function createMockClient({ models, platform, latencyMs, fast }: MockOpti
       if (delay > 0) await sleep(delay);
 
       const caseRecord = platform.cases.get(request.caseId);
-      if (!caseRecord) throw new Error(`Modo simulado: caso no encontrado ${request.caseId}`);
+      if (!caseRecord) throw new Error(`Simulated mode: case not found ${request.caseId}`);
 
       const script = scripts.get(request.agentId);
       let turn: MockTurn;
       if (!script) {
-        turn = { text: 'Modo simulado: este agente no tiene guion.' };
+        turn = { text: 'Simulated mode: this agent has no script.' };
       } else {
         const history = batches.get(request.caseId) ?? [];
         turn = await script({
@@ -86,7 +86,7 @@ export function createMockClient({ models, platform, latencyMs, fast }: MockOpti
           input: call.input ?? {},
         });
       }
-      if (content.length === 0) content.push({ type: 'text', text: 'Fin del guion simulado.' });
+      if (content.length === 0) content.push({ type: 'text', text: 'End of the simulated script.' });
 
       const inputChars = request.system.length + JSON.stringify(request.messages).length + JSON.stringify(request.tools).length;
       const outputChars = JSON.stringify(content).length;
@@ -96,7 +96,7 @@ export function createMockClient({ models, platform, latencyMs, fast }: MockOpti
       return {
         content,
         stopReason: calls.length > 0 ? 'tool_use' : 'end_turn',
-        model: `${models.tiers[request.tier].anthropic} (simulado)`,
+        model: `${models.tiers[request.tier].anthropic} (simulated)`,
         usage: { inputTokens, outputTokens },
         costUsd: costUsd(models, request.tier, inputTokens, outputTokens),
         latencyMs: Date.now() - startedAt,

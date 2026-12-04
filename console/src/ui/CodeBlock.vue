@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Bloque de código o JSON en Geist Mono con botón «Copiar». `code`, `wrap` (parte líneas largas),
- * `maxHeight` (CSS; por defecto 320px), `label?` (nombre de fichero o rótulo: añade una barra
- * superior), `copyable` (true).
+ * Code or JSON block in Geist Mono with a ‘Copy’ button. `code`, `wrap` (breaks long lines),
+ * `maxHeight` (CSS; default 320px), `label?` (file name or caption: adds a top bar),
+ * `copyable` (true).
  */
 import { onBeforeUnmount, ref } from 'vue';
 
@@ -62,8 +62,8 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
     <figcaption v-if="label" class="code__bar">
       <span class="code__label" :title="label">{{ label }}</span>
     </figcaption>
-    <button v-if="copyable" type="button" class="code__copy" :aria-label="copyState === 'done' ? 'Copiado' : 'Copiar código'" @click="copy">
-      {{ copyState === 'done' ? 'Copiado' : copyState === 'error' ? 'No se pudo copiar' : 'Copiar' }}
+    <button v-if="copyable" type="button" class="code__copy" :aria-label="copyState === 'done' ? 'Copied' : 'Copy code'" @click="copy">
+      {{ copyState === 'done' ? 'Copied' : copyState === 'error' ? 'Could not copy' : 'Copy' }}
     </button>
     <pre
       class="code__pre"
@@ -71,9 +71,9 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
       :style="{ maxHeight }"
       tabindex="0"
       role="region"
-      :aria-label="label ?? 'Código'"
+      :aria-label="label ?? 'Code'"
     ><code>{{ code }}</code></pre>
-    <span class="sr-only" aria-live="polite">{{ copyState === 'done' ? 'Copiado al portapapeles' : '' }}</span>
+    <span class="sr-only" aria-live="polite">{{ copyState === 'done' ? 'Copied to clipboard' : '' }}</span>
   </figure>
 </template>
 
@@ -136,7 +136,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
-/* Sin barra, el botón solo aparece al pasar por encima o con el foco dentro (siempre en táctil). */
+/* Without a bar, the button only appears on hover or with focus inside (always on touch). */
 @media (hover: hover) {
   .code:not(.code--labelled) .code__copy {
     opacity: 0;

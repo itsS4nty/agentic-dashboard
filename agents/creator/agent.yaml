@@ -1,0 +1,17 @@
+id: creator
+name: Agent creator
+description: Turns the description of an agent into code ready for review (manifest, prompt and tools) and opens a PR in the platform repository.
+version: 1
+project: platform
+tier: reasoning
+effort: medium
+max_turns: 14
+budget:
+  tokens_per_case: 250000
+  usd_per_case: 1.50
+tools:
+  - platform_get_request
+  - platform_write_file
+  - platform_validate
+  - platform_open_pr
+owner: Platform

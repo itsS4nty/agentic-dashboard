@@ -1,12 +1,12 @@
 /**
- * Estado del proyecto de código: versión publicada, ramas y pull requests.
- * Vive en el store con la clave `bugs` y es lo que pinta la vista "Código".
+ * State of the code project: released version, branches and pull requests.
+ * Lives in the store under the `bugs` key and is what the "Code" view renders.
  */
 import type { PlatformApi } from '../../platform/contracts.ts';
 
 export const PROJECT_ID = 'bugs';
 export const AGENT_ID = 'bugs';
-export const COMPONENT = 'terminal-pagos';
+export const COMPONENT = 'payment-terminal';
 
 const STATE_KEY = 'bugs';
 
@@ -17,12 +17,12 @@ export interface TestSummary {
 }
 
 /**
- * Resultado de la CI del repositorio para el último commit del PR. `none` es lo normal en la demo:
- * no añade ninguna CI, así que el commit no tiene comprobaciones. Nunca es `failure` por no haberlas.
+ * Result of the repository CI for the last commit of the PR. `none` is the norm in the demo:
+ * it adds no CI, so the commit has no checks. It is never `failure` just for having none.
  */
 export type CiStatus = 'none' | 'pending' | 'success' | 'failure';
 
-/** Datos del PR en GitHub (solo en modo GitHub). */
+/** PR data on GitHub (GitHub mode only). */
 export interface GitHubPullRequest {
   number: number;
   url: string;
@@ -33,7 +33,7 @@ export interface PullRequest {
   id: string;
   title: string;
   branch: string;
-  /** `closed`: cerrado sin fusionar (desde GitHub). */
+  /** `closed`: closed without merging (from GitHub). */
   status: 'open' | 'merged' | 'closed';
   createdAt: string;
   mergedAt?: string;
@@ -43,7 +43,7 @@ export interface PullRequest {
   diff: string;
   testsBefore: TestSummary;
   testsAfter: TestSummary;
-  /** Commit de la rama local que se revisó al abrir el PR. */
+  /** Commit of the local branch that was reviewed when the PR was opened. */
   headSha?: string;
   github?: GitHubPullRequest;
 }
@@ -53,13 +53,13 @@ export interface BugsState {
   branches: string[];
   prs: PullRequest[];
   /**
-   * Repositorio de GitHub y carpeta del producto (`owner/nombre/terminal-pagos`) en los que se abren
-   * los PRs de este estado. Sin valor, modo local. El repositorio local nunca tiene remoto.
+   * GitHub repository and product folder (`owner/name/payment-terminal`) where the PRs of this
+   * state are opened. Unset means local mode. The local repository never has a remote.
    */
   boundRepo?: string;
   /**
-   * Número del siguiente PR. Los identificadores no se reutilizan aunque se vacíe la lista al cambiar
-   * de modo: una aprobación antigua de «PR-1» nunca debe fusionar otro PR con el mismo nombre.
+   * Number of the next PR. Identifiers are not reused even if the list is emptied on a mode
+   * change: an old approval for "PR-1" must never merge another PR with the same name.
    */
   nextPr?: number;
 }
@@ -72,7 +72,7 @@ export function getState(platform: PlatformApi): BugsState {
   return platform.store.getValue<BugsState>(STATE_KEY) ?? { version: '2.14.2', branches: ['main'], prs: [] };
 }
 
-/** Guarda el estado y avisa a la consola. */
+/** Saves the state and notifies the console. */
 export function saveState(platform: PlatformApi, patch: Partial<BugsState>): BugsState {
   const next: BugsState = { ...getState(platform), ...patch };
   platform.store.setValue(STATE_KEY, next);
@@ -83,11 +83,11 @@ export function saveState(platform: PlatformApi, patch: Partial<BugsState>): Bug
 /** 2.14.2 → 2.14.3 */
 export function bumpPatch(version: string): string {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
-  if (!match) throw new Error(`Versión no reconocida: ${version}`);
+  if (!match) throw new Error(`Unrecognised version: ${version}`);
   return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
 }
 
-/** Recorta texto largo para el modelo o la traza. */
+/** Trims long text for the model or the trace. */
 export function clip(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, max)}\n… (recortado, ${text.length - max} caracteres más)`;
+  return text.length <= max ? text : `${text.slice(0, max)}\n… (trimmed, ${text.length - max} more characters)`;
 }

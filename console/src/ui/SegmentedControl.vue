@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="V extends string">
 /**
- * Control segmentado: una sola opción elegida. `options: { value, label, disabled?, title? }[]`,
- * `modelValue`, `size` (md 32px · sm 28px), `disabled`, `ariaLabel`, `block` (ocupa el ancho).
- * Accesible como `radiogroup`: Tab entra en la opción elegida; flechas, Inicio y Fin eligen.
- * Emite `update:modelValue` y `change` con el valor nuevo.
+ * Segmented control: a single chosen option. `options: { value, label, disabled?, title? }[]`,
+ * `modelValue`, `size` (md 32px · sm 28px), `disabled`, `ariaLabel`, `block` (fills the width).
+ * Accessible as a `radiogroup`: Tab enters the chosen option; arrows, Home and End choose.
+ * Emits `update:modelValue` and `change` with the new value.
  */
 import { computed, nextTick, ref } from 'vue';
 import type { SegmentedOption } from './types.ts';
@@ -33,7 +33,7 @@ const enabledIndexes = computed(() =>
   props.options.flatMap((option, index) => (option.disabled || props.disabled ? [] : [index])),
 );
 
-/** Opción que recibe el foco con Tab: la elegida o, si no hay, la primera disponible. */
+/** Option that receives focus with Tab: the chosen one or, if none, the first available. */
 const tabStop = computed(() => {
   const selected = props.options.findIndex((o) => o.value === props.modelValue);
   if (selected >= 0 && !props.options[selected].disabled) return selected;
@@ -116,7 +116,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   align-items: stretch;
   gap: 2px;
   max-width: 100%;
-  /* Si no cabe, se desplaza en horizontal dentro de su pista en lugar de desbordar la página. */
+  /* If it does not fit, it scrolls horizontally within its track instead of overflowing the page. */
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;

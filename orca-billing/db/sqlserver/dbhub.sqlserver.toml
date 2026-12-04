@@ -1,0 +1,29 @@
+# The agents' connection to your SQL Server.
+#
+# Copy this file to ~/.codex/dbhub.toml (or leave it here) and put your details in the dsn.
+# The user is the one from 02-read-only-user.sql: read-only and only on the views of the "agent"
+# schema. The connector is also declared readonly: two locks, not one.
+#
+# dsn format:
+#   sqlserver://user:password@server:1433/database?sslmode=disable
+# With a named instance:
+#   sqlserver://user:password@server:1433/database?sslmode=disable&instanceName=SQLEXPRESS
+# If the server requires encryption, change sslmode=disable to sslmode=true.
+#
+# A plain-text password in here is not a good idea in production: leave the file with permissions
+# 600 and, better still, pass it through an environment variable with env_vars in the Codex configuration.
+
+[[sources]]
+id = "billing"
+dsn = "sqlserver://billing_agent:CHANGE-THIS-PASSWORD@YOUR-SERVER:1433/YOUR_DATABASE?sslmode=disable"
+query_timeout = 30
+
+[[tools]]
+name = "execute_sql"
+source = "billing"
+readonly = true
+max_rows = 1000
+
+[[tools]]
+name = "search_objects"
+source = "billing"

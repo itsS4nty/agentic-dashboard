@@ -1,10 +1,10 @@
-# Un solo sitio para cambiar de modelo.
-# Los agentes piden un "tier" en su manifiesto; nunca un ID de modelo.
+# A single place to change models.
+# Agents ask for a "tier" in their manifest; never a model ID.
 tiers:
   reasoning:
     anthropic: claude-opus-5
     bedrock: anthropic.claude-opus-5
-    # USD por millón de tokens (tarifa de la API de Anthropic; en Bedrock es orientativo)
+    # USD per million tokens (Anthropic API pricing; indicative only on Bedrock)
     pricing: { input: 5, output: 25 }
   fast:
     anthropic: claude-haiku-4-5

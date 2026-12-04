@@ -1,4 +1,4 @@
-/** Directorio de clientes y tiendas desde config/clients.yaml. */
+/** Customer and shop directory from config/clients.yaml. */
 import { join } from 'node:path';
 import type { Client, DirectoryService, Scope } from './contracts.ts';
 import { readYamlFile } from './util.ts';

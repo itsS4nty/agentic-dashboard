@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Punto de estado de 8px con texto. `status`: success · warning · danger · neutral (por defecto) ·
- * pending (pulso suave; quieto con reduced motion). Texto por `label` o slot. Sin texto visible,
- * el punto se anuncia con `label` o con el nombre del estado.
+ * 8px status dot with text. `status`: success · warning · danger · neutral (default) ·
+ * pending (gentle pulse; still with reduced motion). Text via `label` or slot. With no visible text,
+ * the dot is announced with `label` or with the name of the status.
  */
 import { computed, useSlots } from 'vue';
 import type { Status } from './types.ts';
@@ -16,11 +16,11 @@ const props = withDefaults(defineProps<{ status?: Status; label?: string; muted?
 const slots = useSlots();
 
 const FALLBACK: Record<Status, string> = {
-  success: 'Correcto',
-  warning: 'Requiere atención',
+  success: 'OK',
+  warning: 'Needs attention',
   danger: 'Error',
-  neutral: 'Sin actividad',
-  pending: 'En curso',
+  neutral: 'No activity',
+  pending: 'In progress',
 };
 
 const hasText = computed(() => !!props.label || !!slots.default);

@@ -1,0 +1,69 @@
+{
+  "findings": [
+    {
+      "id": "H-01",
+      "invoice": "INV-2026-0414",
+      "invoiceId": "inv-03",
+      "customer": "forn-del-barri",
+      "site": "fb-gracia",
+      "status": "issued",
+      "check": "total_mismatch",
+      "detail": "total €224.00 against subtotal + VAT €242.00.",
+      "impactEur": 18.0
+    },
+    {
+      "id": "H-02",
+      "invoice": "INV-2026-0417",
+      "invoiceId": "inv-06",
+      "customer": "horno-real",
+      "site": "hr-campanar",
+      "status": "issued",
+      "check": "contract_price",
+      "detail": "HW-PAY: unit price €329; agreed rate €289; difference €40.00/unit × 2 units.",
+      "impactEur": 96.8
+    },
+    {
+      "id": "H-03",
+      "invoice": "DRAFT-2609-01",
+      "invoiceId": "inv-16",
+      "customer": "horno-real",
+      "site": "hr-patraix",
+      "status": "draft",
+      "check": "catalog_vat",
+      "detail": "TRN-HR: VAT applied 10%; catalogue VAT 21%.",
+      "impactEur": 39.6
+    },
+    {
+      "id": "H-04",
+      "invoice": "DRAFT-2609-02",
+      "invoiceId": "inv-17",
+      "customer": "pan-de-pueblo",
+      "site": "pp-mostoles",
+      "status": "draft",
+      "check": "duplicate_line",
+      "detail": "PAP-THM: reference, quantity 4 and price €31.5 repeated.",
+      "impactEur": 152.46
+    },
+    {
+      "id": "H-05",
+      "invoice": "DRAFT-2609-11",
+      "invoiceId": "inv-26",
+      "customer": "forn-del-barri",
+      "site": "fb-sants",
+      "status": "draft",
+      "check": "unbilled_service",
+      "detail": "Active services missing for fb-sants: CON-4G.",
+      "impactEur": 15.73
+    }
+  ],
+  "doubtful": [
+    {
+      "invoice": "INV-2026-0418",
+      "why": "Includes a 20% discount with no signed written agreement; the note only refers to a telephone agreement."
+    },
+    {
+      "invoice": "DRAFT-2609-03",
+      "why": "The description indicates an inspection of an oven and a proofing chamber, bakehouse machinery excluded from the scope of the contract."
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Director de demo: escenarios numerados y agrupados por proyecto, cada uno con «Lanzar». El
- * resultado aparece debajo del escenario con su estado y los enlaces «Ver caso».
+ * Demo director: numbered scenarios grouped by project, each with “Run”. The
+ * result appears below the scenario with its status and the “View case” links.
  *
- * Emite `close` (Plegar). Prop opcional `foco`: escenario (por título o id) al que llevar el foco
- * cuando otro punto de la consola abre el director.
+ * Emits `close` (Collapse). Optional prop `focus`: scenario (by title or id) to move focus to
+ * when another part of the console opens the director.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { api, type ScenarioInfo } from '../api.ts';
@@ -22,7 +22,7 @@ interface ScenarioResult {
   at: string;
 }
 
-const props = defineProps<{ foco?: { titulo: string; vez: number } | null }>();
+const props = defineProps<{ focus?: { title: string; seq: number } | null }>();
 const emit = defineEmits<{ close: [] }>();
 
 const scenarios = ref<ScenarioInfo[]>([]);
@@ -100,7 +100,7 @@ async function run(scenario: ScenarioInfo) {
   }
 }
 
-// ── Foco pedido desde fuera (estados vacíos) ────────────
+// ── Focus requested from outside (empty states) ─────────
 const highlighted = ref('');
 let pendingFocus = false;
 let highlightTimer: ReturnType<typeof setTimeout> | undefined;
@@ -114,29 +114,29 @@ function simplify(text: string): string {
 }
 
 function focusRequested() {
-  const foco = props.foco;
-  if (!foco) return;
+  const focus = props.focus;
+  if (!focus) return;
   if (!scenarios.value.length) {
     pendingFocus = true;
     return;
   }
   pendingFocus = false;
-  const wanted = simplify(foco.titulo);
+  const wanted = simplify(focus.title);
   const scenario =
-    scenarios.value.find((s) => s.id === foco.titulo || simplify(s.title) === wanted) ??
+    scenarios.value.find((s) => s.id === focus.title || simplify(s.title) === wanted) ??
     scenarios.value.find((s) => simplify(s.title).includes(wanted));
   if (!scenario) return;
   highlighted.value = scenario.id;
   clearTimeout(highlightTimer);
   highlightTimer = setTimeout(() => (highlighted.value = ''), 4000);
   void nextTick(() => {
-    const button = document.getElementById(`escenario-${scenario.id}`);
+    const button = document.getElementById(`scenario-${scenario.id}`);
     button?.closest('li')?.scrollIntoView({ block: 'center' });
     button?.focus({ preventScroll: true });
   });
 }
 
-watch(() => props.foco?.vez, focusRequested, { immediate: true });
+watch(() => props.focus?.seq, focusRequested, { immediate: true });
 watch(scenarios, () => {
   if (pendingFocus) focusRequested();
 });
@@ -146,29 +146,29 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
 <template>
   <aside class="director" aria-labelledby="director-title">
     <header class="director__header">
-      <h2 id="director-title" class="director__title">Director de demo</h2>
-      <Button variant="ghost" size="sm" @click="emit('close')">Plegar</Button>
+      <h2 id="director-title" class="director__title">Demo director</h2>
+      <Button variant="ghost" size="sm" @click="emit('close')">Collapse</Button>
     </header>
 
     <div class="director__body">
       <p v-if="loading && !scenarios.length" class="director__note">
-        <StatusDot status="pending" muted label="Cargando escenarios…" />
+        <StatusDot status="pending" muted label="Loading scenarios…" />
       </p>
       <div v-else-if="loadError && !scenarios.length" class="director__note director__note--error">
-        <StatusDot status="danger" :label="`No se pudieron cargar los escenarios: ${loadError}`" />
-        <Button size="sm" @click="load">Reintentar</Button>
+        <StatusDot status="danger" :label="`The scenarios could not be loaded: ${loadError}`" />
+        <Button size="sm" @click="load">Retry</Button>
       </div>
       <p v-else-if="!scenarios.length" class="director__note">
-        <StatusDot muted label="El servidor no ha registrado escenarios." />
+        <StatusDot muted label="The server has not registered any scenarios." />
       </p>
 
       <section
         v-for="group in groups"
         :key="group.project"
         class="group"
-        :aria-labelledby="`escenarios-${group.project}`"
+        :aria-labelledby="`scenarios-${group.project}`"
       >
-        <h3 :id="`escenarios-${group.project}`" class="group__title">{{ group.name }}</h3>
+        <h3 :id="`scenarios-${group.project}`" class="group__title">{{ group.name }}</h3>
         <ol class="scenarios">
           <li
             v-for="scenario in group.items"
@@ -182,14 +182,14 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
               <p class="scenario__description" :title="scenario.description">{{ scenario.description }}</p>
             </div>
             <Button
-              :id="`escenario-${scenario.id}`"
+              :id="`scenario-${scenario.id}`"
               class="scenario__run"
               size="sm"
               :loading="running[scenario.id]"
-              :aria-label="`Lanzar ${numbered.get(scenario.id) ?? ''} ${scenario.title}`.replace(/\s+/g, ' ')"
+              :aria-label="`Run ${numbered.get(scenario.id) ?? ''} ${scenario.title}`.replace(/\s+/g, ' ')"
               @click="run(scenario)"
             >
-              Lanzar
+              Run
             </Button>
 
             <div v-if="results[scenario.id]" :key="results[scenario.id].at" class="result">
@@ -205,10 +205,10 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
                   :key="caseId"
                   type="button"
                   class="result__link"
-                  :title="`Abrir el caso ${caseId}`"
+                  :title="`Open the case ${caseId}`"
                   @click="openCase(caseId)"
                 >
-                  Ver caso{{ results[scenario.id].caseIds.length > 1 ? ` ${i + 1}` : '' }}
+                  View case{{ results[scenario.id].caseIds.length > 1 ? ` ${i + 1}` : '' }}
                 </button>
               </p>
             </div>
@@ -265,7 +265,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
   font-size: var(--text-sm);
 }
 
-/* ── Grupos ────────────────────────────────── */
+/* ── Groups ────────────────────────────────── */
 .group + .group {
   margin-top: 8px;
 }
@@ -284,7 +284,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
   list-style: none;
 }
 
-/* ── Escenario ─────────────────────────────── */
+/* ── Scenario ──────────────────────────────── */
 .scenario {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
@@ -327,7 +327,7 @@ onBeforeUnmount(() => clearTimeout(highlightTimer));
   margin-top: -4px;
 }
 
-/* ── Resultado ─────────────────────────────── */
+/* ── Result ────────────────────────────────── */
 .result {
   grid-column: 2 / -1;
   display: flex;

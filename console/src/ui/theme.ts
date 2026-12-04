@@ -1,12 +1,12 @@
 /**
- * Tema de la consola: fuente única de verdad.
+ * Console theme: single source of truth.
  *
- * - `system` sigue a `prefers-color-scheme` (sin atributo en `<html>`); `light` y `dark` lo fuerzan
- *   con `data-theme` en `<html>`. `styles.css` define los tres casos.
- * - Se guarda en `localStorage` con la clave `consola.tema`. Si el almacenamiento no está
- *   disponible, el tema funciona igual durante la sesión.
- * - `applySavedTheme()` se llama en `main.ts` antes de montar la app, para que no haya parpadeo.
- * - `useTheme()` da el tema reactivo para leerlo y cambiarlo desde cualquier componente.
+ * - `system` follows `prefers-color-scheme` (no attribute on `<html>`); `light` and `dark` force it
+ *   with `data-theme` on `<html>`. `styles.css` defines all three cases.
+ * - Saved in `localStorage` under the key `console.theme`. If storage is not available, the theme
+ *   still works for the duration of the session.
+ * - `applySavedTheme()` is called in `main.ts` before mounting the app, so there is no flash.
+ * - `useTheme()` gives the reactive theme to read and change it from any component.
  */
 import { computed, ref, type WritableComputedRef } from 'vue';
 
@@ -15,12 +15,12 @@ export type Theme = 'system' | 'light' | 'dark';
 export const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
 
 export const THEME_LABEL: Record<Theme, string> = {
-  system: 'Sistema',
-  light: 'Claro',
-  dark: 'Oscuro',
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
 };
 
-const STORAGE_KEY = 'consola.tema';
+const STORAGE_KEY = 'console.theme';
 
 const current = ref<Theme>('system');
 let listening = false;
@@ -34,7 +34,7 @@ function readStored(): Theme {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (isTheme(stored)) return stored;
   } catch {
-    /* almacenamiento no disponible */
+    /* storage not available */
   }
   return 'system';
 }
@@ -43,7 +43,7 @@ function writeStored(theme: Theme) {
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
-    /* almacenamiento no disponible */
+    /* storage not available */
   }
 }
 
@@ -54,20 +54,20 @@ function applyToDocument(theme: Theme) {
 }
 
 /**
- * Aplica el tema sin transiciones: los controles con `transition` en color o fondo cambiarían con
- * retraso respecto al resto de la página.
+ * Applies the theme without transitions: controls with a `transition` on colour or background would
+ * change later than the rest of the page.
  */
 function applyWithoutTransitions(theme: Theme) {
   const style = document.createElement('style');
   style.textContent = '*,*::before,*::after{transition:none!important}';
   document.head.appendChild(style);
   applyToDocument(theme);
-  // Fuerza el recálculo de estilos con las transiciones desactivadas antes de restaurarlas.
+  // Forces a style recalculation with transitions disabled before restoring them.
   void document.body.offsetHeight;
   requestAnimationFrame(() => style.remove());
 }
 
-/** Cambios hechos en otra pestaña de la consola. */
+/** Changes made in another console tab. */
 function onStorage(event: StorageEvent) {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
   const next = readStored();
@@ -76,7 +76,7 @@ function onStorage(event: StorageEvent) {
   applyWithoutTransitions(next);
 }
 
-/** Lee el tema guardado y lo aplica a `<html>`. Llamar una vez al arrancar, antes de montar la app. */
+/** Reads the saved theme and applies it to `<html>`. Call once at start-up, before mounting the app. */
 export function applySavedTheme(): Theme {
   current.value = readStored();
   applyToDocument(current.value);
@@ -87,7 +87,7 @@ export function applySavedTheme(): Theme {
   return current.value;
 }
 
-/** Cambia el tema, lo aplica y lo guarda. */
+/** Changes the theme, applies it and saves it. */
 export function setTheme(theme: Theme) {
   if (!isTheme(theme) || theme === current.value) return;
   current.value = theme;
@@ -96,12 +96,12 @@ export function setTheme(theme: Theme) {
 }
 
 export interface UseTheme {
-  /** Tema elegido; se puede usar con `v-model`. */
+  /** Chosen theme; can be used with `v-model`. */
   theme: WritableComputedRef<Theme>;
   setTheme: (theme: Theme) => void;
 }
 
-/** Tema reactivo compartido por toda la consola. */
+/** Reactive theme shared by the whole console. */
 export function useTheme(): UseTheme {
   const theme = computed<Theme>({
     get: () => current.value,

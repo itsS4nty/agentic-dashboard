@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Etiqueta corta de 20px. `variant`: neutral (por defecto) · inverted · outline · success · warning ·
- * danger. `mono` para versiones e IDs. Contenido por slot o por `label`.
+ * Short 20px tag. `variant`: neutral (default) · inverted · outline · success · warning ·
+ * danger. `mono` for versions and IDs. Content via slot or `label`.
  */
 import type { BadgeVariant } from './types.ts';
 

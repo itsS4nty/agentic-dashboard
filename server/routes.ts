@@ -1,11 +1,11 @@
 /**
- * Rutas HTTP de la API (docs/CONTRACTS.md § 7).
- * Las formas de respuesta reflejan exactamente console/src/api.ts.
+ * HTTP routes of the API (docs/CONTRACTS.md § 7).
+ * Response shapes mirror console/src/api.ts exactly.
  */
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ServerResponse } from 'node:http';
 import { AUTONOMY_ORDER } from '../platform/contracts.ts';
-import { submitAgentRequest } from '../projects/plataforma/index.ts';
+import { submitAgentRequest } from '../projects/platform/index.ts';
 import type {
   ActionPolicy,
   ApprovalStatus,
@@ -20,7 +20,7 @@ import type {
   Scope,
 } from '../platform/contracts.ts';
 
-// Formas de respuesta: copia de console/src/api.ts (la consola no forma parte del tsconfig del servidor).
+// Response shapes: copy of console/src/api.ts (the console is not part of the server's tsconfig).
 interface StatusInfo {
   provider: LlmProviderId;
   providerLabel: string;
@@ -63,7 +63,7 @@ const APPROVAL_STATUSES: readonly ApprovalStatus[] = ['pending', 'approved', 're
 const SSE_PING_MS = 15_000;
 
 // ─────────────────────────────────────────────────────────────
-// Utilidades de validación y respuesta
+// Validation and response utilities
 // ─────────────────────────────────────────────────────────────
 
 function fail(reply: FastifyReply, code: number, error: string) {
@@ -82,7 +82,7 @@ function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value
   return typeof value === 'string' && (allowed as readonly string[]).includes(value);
 }
 
-/** Una acción es conocida si hay herramienta registrada o entrada en la configuración de políticas. */
+/** An action is known if there is a registered tool or an entry in the policy configuration. */
 function isKnownAction(platform: PlatformApi, action: string): boolean {
   return Boolean(platform.tools.get(action)) || platform.policy.getConfig().actions.some((a) => a.action === action);
 }
@@ -90,11 +90,11 @@ function isKnownAction(platform: PlatformApi, action: string): boolean {
 const levelsText = AUTONOMY_ORDER.join(', ');
 
 // ─────────────────────────────────────────────────────────────
-// Registro de rutas
+// Route registration
 // ─────────────────────────────────────────────────────────────
 
 export function registerRoutes(app: FastifyInstance, platform: PlatformApi): void {
-  // ── Estado general ───────────────────────────────────────
+  // ── General status ───────────────────────────────────────
   app.get('/api/status', async (): Promise<StatusInfo> => ({
     provider: platform.llm.provider,
     providerLabel: platform.llm.label,
@@ -105,7 +105,7 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
 
   app.get('/api/metrics', async () => platform.metrics());
 
-  // ── Eventos en vivo (SSE) ────────────────────────────────
+  // ── Live events (SSE) ────────────────────────────────
   const sseClients = new Set<ServerResponse>();
 
   app.get('/api/events', (request, reply) => {
@@ -141,17 +141,17 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
     res.on('error', cleanup);
   });
 
-  // Las conexiones SSE no se cierran solas: se terminan antes de cerrar el servidor.
+  // SSE connections do not close by themselves: they are ended before closing the server.
   app.addHook('preClose', async () => {
     for (const res of sseClients) res.end();
     sseClients.clear();
   });
 
-  // ── Casos ────────────────────────────────────────────────
+  // ── Cases ────────────────────────────────────────────────
   app.get<{ Querystring: { project?: string; status?: string } }>('/api/cases', async (request, reply) => {
     const { project, status } = request.query;
     if (status !== undefined && !isOneOf(status, CASE_STATUSES)) {
-      return fail(reply, 400, `Estado de caso no válido: "${status}". Valores: ${CASE_STATUSES.join(', ')}`);
+      return fail(reply, 400, `Invalid case status: "${status}". Values: ${CASE_STATUSES.join(', ')}`);
     }
     const filter: { project?: string; status?: CaseStatus } = {};
     if (project) filter.project = project;
@@ -161,15 +161,15 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
 
   app.get<{ Params: { id: string } }>('/api/cases/:id', async (request, reply) => {
     const found = platform.cases.get(request.params.id);
-    if (!found) return fail(reply, 404, `Caso no encontrado: ${request.params.id}`);
+    if (!found) return fail(reply, 404, `Case not found: ${request.params.id}`);
     return found;
   });
 
-  // ── Aprobaciones ─────────────────────────────────────────
+  // ── Approvals ─────────────────────────────────────────
   app.get<{ Querystring: { status?: string } }>('/api/approvals', async (request, reply) => {
     const { status } = request.query;
     if (status !== undefined && !isOneOf(status, APPROVAL_STATUSES)) {
-      return fail(reply, 400, `Estado de aprobación no válido: "${status}". Valores: ${APPROVAL_STATUSES.join(', ')}`);
+      return fail(reply, 400, `Invalid approval status: "${status}". Values: ${APPROVAL_STATUSES.join(', ')}`);
     }
     const approvals = status ? platform.approvals.list({ status }) : platform.approvals.list();
     return approvals.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -177,25 +177,25 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
 
   app.post<{ Params: { id: string } }>('/api/approvals/:id/decision', async (request, reply) => {
     const body = request.body;
-    if (!isRecord(body)) return fail(reply, 400, 'Se esperaba un cuerpo JSON { decision, comment? }');
+    if (!isRecord(body)) return fail(reply, 400, 'Expected a JSON body { decision, comment? }');
     const { decision, comment } = body;
     if (decision !== 'approved' && decision !== 'rejected') {
-      return fail(reply, 400, 'El campo "decision" debe ser "approved" o "rejected"');
+      return fail(reply, 400, 'The "decision" field must be "approved" or "rejected"');
     }
     if (comment !== undefined && comment !== null && typeof comment !== 'string') {
-      return fail(reply, 400, 'El campo "comment" debe ser texto');
+      return fail(reply, 400, 'The "comment" field must be text');
     }
 
     const approval = platform.approvals.get(request.params.id);
-    if (!approval) return fail(reply, 404, `Aprobación no encontrada: ${request.params.id}`);
+    if (!approval) return fail(reply, 404, `Approval not found: ${request.params.id}`);
     if (approval.status !== 'pending') {
-      return fail(reply, 409, `La aprobación ${approval.id} ya está decidida (estado: ${approval.status})`);
+      return fail(reply, 409, `Approval ${approval.id} has already been decided (status: ${approval.status})`);
     }
     const text = typeof comment === 'string' && comment.trim() ? comment.trim() : undefined;
-    return platform.approvals.decide(approval.id, decision, 'Consola', text);
+    return platform.approvals.decide(approval.id, decision, 'Console', text);
   });
 
-  // ── Políticas (el dial) ──────────────────────────────────
+  // ── Policies (the dial) ──────────────────────────────────
   app.get('/api/policies', async (): Promise<PoliciesInfo> => {
     const config = platform.policy.getConfig();
     const actions: ActionInfo[] = platform.tools.list().map((tool) => {
@@ -216,51 +216,51 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
     const { action } = request.params;
     const body = request.body;
     if (!isRecord(body) || !isLevel(body.level)) {
-      return fail(reply, 400, `Se esperaba un cuerpo JSON { level } con uno de: ${levelsText}`);
+      return fail(reply, 400, `Expected a JSON body { level } with one of: ${levelsText}`);
     }
-    if (!isKnownAction(platform, action)) return fail(reply, 404, `Acción desconocida: ${action}`);
+    if (!isKnownAction(platform, action)) return fail(reply, 404, `Unknown action: ${action}`);
     return platform.policy.setActionLevel(action, body.level);
   });
 
   app.put('/api/policies/overrides', async (request, reply) => {
     const body = request.body;
-    if (!isRecord(body)) return fail(reply, 400, 'Se esperaba un cuerpo JSON { scope, action, level }');
+    if (!isRecord(body)) return fail(reply, 400, 'Expected a JSON body { scope, action, level }');
     const { scope: rawScope, action, level } = body;
 
-    if (typeof action !== 'string' || !action) return fail(reply, 400, 'El campo "action" es obligatorio');
+    if (typeof action !== 'string' || !action) return fail(reply, 400, 'The "action" field is required');
     if (level !== null && !isLevel(level)) {
-      return fail(reply, 400, `El campo "level" debe ser null (quitar override) o uno de: ${levelsText}`);
+      return fail(reply, 400, `The "level" field must be null (remove override) or one of: ${levelsText}`);
     }
-    if (!isRecord(rawScope)) return fail(reply, 400, 'El campo "scope" debe ser un objeto { clientId?, siteId? }');
+    if (!isRecord(rawScope)) return fail(reply, 400, 'The "scope" field must be an object { clientId?, siteId? }');
 
     const scope: Scope = {};
     for (const key of ['clientId', 'siteId', 'deviceId'] as const) {
       const value = rawScope[key];
       if (value === undefined || value === null || value === '') continue;
-      if (typeof value !== 'string') return fail(reply, 400, `El campo "scope.${key}" debe ser texto`);
+      if (typeof value !== 'string') return fail(reply, 400, `The "scope.${key}" field must be text`);
       scope[key] = value;
     }
     if (!scope.clientId && !scope.siteId) {
-      return fail(reply, 400, 'Un override necesita al menos "scope.clientId" o "scope.siteId"');
+      return fail(reply, 400, 'An override needs at least "scope.clientId" or "scope.siteId"');
     }
     if (scope.clientId && !platform.directory.client(scope.clientId)) {
-      return fail(reply, 400, `Cliente desconocido: ${scope.clientId}`);
+      return fail(reply, 400, `Unknown customer: ${scope.clientId}`);
     }
     if (scope.siteId) {
       const site = platform.directory.site(scope.siteId);
-      if (!site) return fail(reply, 400, `Tienda desconocida: ${scope.siteId}`);
+      if (!site) return fail(reply, 400, `Unknown shop: ${scope.siteId}`);
       if (scope.clientId && site.clientId !== scope.clientId) {
-        return fail(reply, 400, `La tienda ${scope.siteId} no pertenece al cliente ${scope.clientId}`);
+        return fail(reply, 400, `Shop ${scope.siteId} does not belong to customer ${scope.clientId}`);
       }
     }
-    if (!isKnownAction(platform, action)) return fail(reply, 404, `Acción desconocida: ${action}`);
+    if (!isKnownAction(platform, action)) return fail(reply, 404, `Unknown action: ${action}`);
 
     return platform.policy.setOverride(scope, action, level);
   });
 
   app.post('/api/policies/reset', async () => platform.policy.reset());
 
-  // ── Agentes, reglas, ejecuciones y notificaciones ────────
+  // ── Agents, rules, runs and notifications ────────
   app.get('/api/agents', async () => platform.manifests.list());
 
   app.get('/api/rules', async (): Promise<RuleInfo[]> =>
@@ -271,11 +271,11 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
 
   app.get('/api/notifications', async () => platform.notifications.list());
 
-  // ── Proyectos y escenarios ───────────────────────────────
+  // ── Projects and scenarios ───────────────────────────────
   app.get<{ Params: { id: string } }>('/api/projects/:id', async (request, reply) => {
     const project = platform.projects.get(request.params.id);
-    if (!project) return fail(reply, 404, `Proyecto no encontrado: ${request.params.id}`);
-    if (!project.snapshot) return fail(reply, 404, `El proyecto ${project.id} no publica estado para la consola`);
+    if (!project) return fail(reply, 404, `Project not found: ${request.params.id}`);
+    if (!project.snapshot) return fail(reply, 404, `Project ${project.id} does not publish state for the console`);
     const snapshot = await project.snapshot(platform);
     return snapshot ?? {};
   });
@@ -289,17 +289,17 @@ export function registerRoutes(app: FastifyInstance, platform: PlatformApi): voi
 
   app.post<{ Params: { id: string } }>('/api/scenarios/:id/run', async (request, reply) => {
     const scenario = platform.projects.scenarios().find((s) => s.id === request.params.id);
-    if (!scenario) return fail(reply, 404, `Escenario no encontrado: ${request.params.id}`);
+    if (!scenario) return fail(reply, 404, `Scenario not found: ${request.params.id}`);
     const outcome = await platform.projects.runScenario(scenario.id);
     const response: { message: string; caseIds?: string[] } = { message: outcome.message };
     if (outcome.caseIds?.length) response.caseIds = outcome.caseIds;
     return response;
   });
 
-  // ── Agente creador de agentes ─────────────────────────────
+  // ── Agent creator ─────────────────────────────
   app.post('/api/agent-requests', async (request, reply) => {
     const result = submitAgentRequest(platform, request.body);
-    if (!result.ok) return reply.code(400).send({ error: 'La especificación no es válida.', errors: result.errors });
+    if (!result.ok) return reply.code(400).send({ error: 'The specification is not valid.', errors: result.errors });
     return reply.code(201).send({ requestId: result.requestId, caseId: result.caseId, message: result.message });
   });
 

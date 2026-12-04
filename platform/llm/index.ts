@@ -1,15 +1,15 @@
-/** Un `LlmClient` por proceso. Los SDK reales se cargan solo si se usan. */
+/** One `LlmClient` per process. The real SDKs are loaded only if used. */
 import type { LlmClient, LlmProviderId, PlatformApi } from '../contracts.ts';
 import type { ModelsConfig } from '../models.ts';
 import { createMockClient } from './mock.ts';
 
 const PROVIDERS: LlmProviderId[] = ['mock', 'anthropic', 'bedrock'];
 
-/** `explicit` → LLM_PROVIDER → `anthropic` si hay ANTHROPIC_API_KEY → `mock`. */
+/** `explicit` → LLM_PROVIDER → `anthropic` if ANTHROPIC_API_KEY is set → `mock`. */
 export function resolveProvider(explicit?: LlmProviderId): LlmProviderId {
   const chosen = explicit ?? (process.env.LLM_PROVIDER?.trim() || (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'mock'));
   if (!PROVIDERS.includes(chosen as LlmProviderId)) {
-    throw new Error(`Proveedor de IA no válido: "${chosen}". Usa mock, anthropic o bedrock.`);
+    throw new Error(`Invalid AI provider: "${chosen}". Use mock, anthropic or bedrock.`);
   }
   return chosen as LlmProviderId;
 }

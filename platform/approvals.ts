@@ -1,4 +1,4 @@
-/** Cola de aprobaciones humanas. Aprobar ejecuta la acción; cada decisión cuenta como feedback. */
+/** Human approval queue. Approving executes the action; every decision counts as feedback. */
 import type { Approval, ApprovalService, PlatformApi } from './contracts.ts';
 import { newId, nowIso } from './util.ts';
 
@@ -34,7 +34,7 @@ export function createApprovalService(platform: PlatformApi): ApprovalService {
 
     get: (id) => platform.store.get<Approval>(COLLECTION, id),
 
-    /** Más recientes primero. */
+    /** Newest first. */
     list(filter = {}) {
       return platform.store
         .list<Approval>(COLLECTION)
@@ -45,9 +45,9 @@ export function createApprovalService(platform: PlatformApi): ApprovalService {
 
     async decide(id, decision, by, comment) {
       const approval = service.get(id);
-      if (!approval) throw new Error(`Aprobación no encontrada: ${id}`);
-      if (decision !== 'approved' && decision !== 'rejected') throw new Error(`Decisión no válida: ${decision}`);
-      if (approval.status !== 'pending') throw new Error(`La aprobación ${id} ya está decidida (${approval.status}).`);
+      if (!approval) throw new Error(`Approval not found: ${id}`);
+      if (decision !== 'approved' && decision !== 'rejected') throw new Error(`Invalid decision: ${decision}`);
+      if (approval.status !== 'pending') throw new Error(`Approval ${id} has already been decided (${approval.status}).`);
 
       approval.status = decision;
       approval.decidedAt = nowIso();
@@ -60,7 +60,7 @@ export function createApprovalService(platform: PlatformApi): ApprovalService {
       if (caseExists) {
         platform.cases.addTimeline(approval.caseId, {
           kind: 'approval',
-          title: `${decision === 'approved' ? 'Aprobado' : 'Rechazado'} por ${by}: ${approval.summary}`,
+          title: `${decision === 'approved' ? 'Approved' : 'Rejected'} by ${by}: ${approval.summary}`,
           detail: comment,
           actor: 'human',
           tool: approval.tool,
@@ -72,7 +72,7 @@ export function createApprovalService(platform: PlatformApi): ApprovalService {
         const outcome = await platform.tools.invoke(approval.tool, approval.input, {
           caseId: approval.caseId,
           actor: 'human',
-          reason: comment ?? `Aprobado por ${by}`,
+          reason: comment ?? `Approved by ${by}`,
           skipPolicy: true,
         });
         approval.result = outcome.result;

@@ -1,0 +1,96 @@
+{
+  "assessment": [
+    {
+      "id": "H-01",
+      "invoice": "INV-2026-0417",
+      "verdict": "confirmed",
+      "reason": "CT-HR-2024-017 sets HW-PAY at 289.00 EUR/unit; 329.00 EUR per unit was charged for 2 units. Net excess 80.00 EUR, 96.80 EUR including 21% VAT.",
+      "action": "propose_corrective_invoice",
+      "status": "escalated",
+      "impactEur": 96.8,
+      "customer": "horno-real"
+    },
+    {
+      "id": "H-02",
+      "invoice": "DRAFT-2609-01",
+      "verdict": "confirmed",
+      "reason": "The catalogue assigns TRN-HR to Training (21%); the line applies 10% to a net amount of 360.00 EUR. VAT difference: 39.60 EUR.",
+      "action": "propose_correction",
+      "status": "pending_approval",
+      "impactEur": 39.6,
+      "customer": "horno-real"
+    },
+    {
+      "id": "H-03",
+      "invoice": "INV-2026-0414",
+      "verdict": "confirmed",
+      "reason": "The lines add up to 200.00 EUR net and 42.00 EUR VAT: the correct total is 242.00 EUR, but the invoice stores 224.00 EUR. Absolute difference of 18.00 EUR.",
+      "action": "propose_corrective_invoice",
+      "status": "escalated",
+      "impactEur": 18.0,
+      "customer": "forn-del-barri"
+    },
+    {
+      "id": "H-04",
+      "invoice": "DRAFT-2609-02",
+      "verdict": "confirmed",
+      "reason": "The same reference PAP-THM, quantity 4 and price 31.50 EUR appears twice. One duplicate line adds up to 126.00 EUR net and 152.46 EUR including 21% VAT.",
+      "action": "propose_correction",
+      "status": "pending_approval",
+      "impactEur": 152.46,
+      "customer": "pan-de-pueblo"
+    },
+    {
+      "id": "H-05",
+      "invoice": "DRAFT-2609-11",
+      "verdict": "confirmed",
+      "reason": "Contract CT-FB-2025-004 lists CON-4G as an active service at fb-sants, at 13.00 EUR/month. It is missing from the fee; omitted amount including 21% VAT: 15.73 EUR.",
+      "action": "propose_correction",
+      "status": "pending_approval",
+      "impactEur": 15.73,
+      "customer": "forn-del-barri"
+    },
+    {
+      "id": "H-06",
+      "invoice": "INV-2026-0418",
+      "verdict": "confirmed",
+      "reason": "CT-FB-2025-004 says: \"Any discount or rebate requires a written agreement signed by both parties.\" The note only refers to a telephone agreement and says there is no written record; the discount of 179.40 EUR net equals 217.07 EUR including VAT.",
+      "action": "propose_corrective_invoice",
+      "status": "escalated",
+      "impactEur": 217.07,
+      "customer": "forn-del-barri"
+    },
+    {
+      "id": "H-07",
+      "invoice": "INV-2026-0415",
+      "verdict": "needs_judgement",
+      "reason": "The horno-real contract covers installed sales equipment, but does not expressly mention the cash drawer or determine whether its replacement is billed separately. The invoice describes the visit as out of contract; judgement is required on cover and billing. Amount under review: 78.65 EUR.",
+      "action": "propose_corrective_invoice",
+      "status": "escalated",
+      "impactEur": 78.65,
+      "customer": "horno-real"
+    },
+    {
+      "id": "H-08",
+      "invoice": "INV-2026-0421",
+      "verdict": "needs_judgement",
+      "reason": "The scope of CT-FB-2025-004 includes maintenance and support of the router installed in the shop, but does not establish whether a visit for loss of connection after building work is charged as an extraordinary service. Judgement is needed on the cause and the billing; amount under review: 84.70 EUR.",
+      "action": "propose_corrective_invoice",
+      "status": "escalated",
+      "impactEur": 84.7,
+      "customer": "forn-del-barri"
+    },
+    {
+      "id": "H-09",
+      "invoice": "DRAFT-2609-03",
+      "verdict": "confirmed",
+      "reason": "CT-PP-2025-011 expressly excludes bakehouse machinery, including \"ovens, proofing chambers, mixers\". The two inspections of a convection oven and a proofing chamber do not fit the contracted scope: 120.00 EUR net, 145.20 EUR including 21% VAT. The barcode reader replacement visit is not included in this finding.",
+      "action": "propose_correction",
+      "status": "pending_approval",
+      "impactEur": 145.2,
+      "customer": "pan-de-pueblo"
+    }
+  ],
+  "totalEur": 848.21,
+  "notes": "Impact totals as absolute values and including VAT according to the rules. Result: 7 confirmed, 0 dismissed and 2 that need judgement; the amounts of the latter are still included in the total at stake. The visits on INV-2026-0415 and INV-2026-0421 cannot be resolved with the contract text available, so Administration must decide on cover and whether they are billed separately. There is no written bilateral agreement for the discount on INV-2026-0418; a corrective invoice is proposed in order to escalate it."
+}

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Botón. `variant`: primary · secondary (por defecto) · ghost · danger. `size`: md 32px · sm 28px.
- * `loading` mantiene el foco (aria-disabled + aria-busy) y muestra un indicador; `disabled` usa el
- * atributo nativo. Con `as="a"` se pinta un enlace (`href`). `aria-pressed` activa el estado pulsado.
+ * Button. `variant`: primary · secondary (default) · ghost · danger. `size`: md 32px · sm 28px.
+ * `loading` keeps the focus (aria-disabled + aria-busy) and shows a spinner; `disabled` uses the
+ * native attribute. With `as="a"` a link is rendered (`href`). `aria-pressed` turns on the pressed state.
  */
 import type { ButtonSize, ButtonVariant } from './types.ts';
 
@@ -114,7 +114,7 @@ function onClick(event: MouseEvent) {
   width: 100%;
 }
 
-/* ── Variantes ─────────────────────────────── */
+/* ── Variants ─────────────────────────────── */
 .btn--primary {
   background: var(--primary);
   border-color: var(--primary);
@@ -168,7 +168,7 @@ function onClick(event: MouseEvent) {
   background: color-mix(in srgb, var(--danger) 14%, var(--bg));
 }
 
-/* ── Estados ───────────────────────────────── */
+/* ── States ───────────────────────────────── */
 .btn:disabled,
 .btn.is-disabled {
   background: var(--bg-muted);
